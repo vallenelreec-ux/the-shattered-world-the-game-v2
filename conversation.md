@@ -584,40 +584,170 @@ Approval Required:
 
 ### assistant — 2026-12-10 — Enemy AI & Creature Behavior Analysis (Evaluation Test 01)
 
-Status: COMPLETED (Analysis Only — Zero Code Changes)
+- **Author:** `assistant` (AI Evaluation Agent — Gemini / AI Studio)
+- **Status:** `COMPLETED` (Analysis Only — Zero Gameplay Code Changes)
+- **Objective:** Conduct a source-verified technical and game-AI analysis of Shattered World V2's enemy AI, creature behaviors (focusing on Island 1 while noting shared Island 2 systems), animation/asset usage, immersion gaps, and PC/Android performance characteristics without modifying gameplay code or creating commits/pushes.
 
-Objective:
-Conduct a full source-verified technical and game-AI analysis of Shattered World V2's enemy AI, creature behaviors (focusing on Island 1 while noting Island 2 reuse), animation/asset usage, immersion gaps, and PC/Android performance characteristics without modifying any gameplay files.
+#### Full Detailed Analysis Report (9 Sections)
 
-Work Completed:
-- Inspected `AGENTS.md`, `conversation.md`, `docs/ASSETS-ANIMATIONS.md`, `docs/NEW-ASSET-PACKS.md`, `docs/performance/CAPTURE-PC-2026-12-02.md`, `docs/performance/CAPTURE-POST-REFACTOR-2026-12-02.md`, and `public/assets/animations/manifest.json`.
-- Audited runtime AI, combat, spawning, entity definitions, targeting, pointer raycasting, procedural rigs, nameplates, VFX, and bundled creature assets across `src/game/enemyAiSystem.ts`, `src/gameplay/enemies/stats.ts`, `src/game/combatSystem.ts`, `src/game/engineEntities.ts`, `src/game/worldBuilders.ts`, `src/game/models.ts`, `src/game/IslandEngine.ts`, `src/game/skillExecutor.ts`, `src/game/pointerInput.ts`, `src/game/targeting.ts`, `src/game/nameplates.ts`, `src/game/vfx.ts`, `src/anim/fikitAnim.ts`, `src/game/fikitHero.ts`, and `lab/creatures.ts`.
-- Verified key architectural facts:
-  - All 5 creature types (`wolf`, `goblin`, `golem`, `boss_golem`, `stag`) share one state machine (`stepEnemies` in `src/game/enemyAiSystem.ts:370–647`) and one entity shape (`WolfEntity` in `src/game/engineEntities.ts:64–91`).
-  - Island 1 spawns up to 6 Shadow Wolves (forest, Lv 1–3), 4 Forest Goblins (forest, Lv 3–7), 4 Lava Golems (volcano, Lv 10), 1 Elder Lava Golem boss (volcano, Lv 15), and 5 Plains Stags (plains, Lv 1–2); Island 2 spawns 6 goblins, 5 wolves, 4 golems, and 1 boss golem (`src/game/worldBuilders.ts:1446–1516, 2199–2235`).
-  - Verified critical gaps: identical combat cadence/attack selection across all hostile species (`rand() < 0.35 ? 'pounce' : 'bite'`); `boss_golem` phase shifts (`2/3` and `1/3` HP in `src/game/combatSystem.ts:273–290`) produce only visual shockwave + text with zero behavioral/AI change in `stepEnemies`; golem/boss shockwave VFX is visual-only (damage still single-target hit check); `createWolf()` implements a full `howling` animation (`src/game/models.ts:1749–1830`) that is never triggered (`enemyAiSystem.ts:624` passes `false`); no enemy-to-enemy separation and uniform obstacle push radius (`q.r + 0.45`) regardless of creature scale (`0.35` to `0.98`); heavy per-instance mesh/material duplication on procedural rigs (64 meshes per wolf, 31 materials per goblin).
-  - Documented `PROPOSED` incremental improvements (no full AI rewrite needed) and Android performance optimizations in the delivered 9-section report.
+##### 1. Executive Summary
 
-Files Modified:
-- `conversation.md` — Appended this Evaluation Test 01 analysis report in Section 10. (Zero source, asset, doc, or config files modified.)
+Shattered World V2 already has a **cleanly modularized AI and combat loop** (`src/game/enemyAiSystem.ts`, `src/game/combatSystem.ts`, `src/gameplay/enemies/stats.ts`, `src/game/worldBuilders.ts`, `src/game/models.ts`) supporting 5 creature kinds (`wolf`, `goblin`, `golem`, `boss_golem`, `stag`), stealth/crouch detection modifiers, Knight passive block/thorns integration, out-of-combat HP regeneration, and distance-culled visual/nameplate updates. **Replacing the AI system from scratch is unnecessary and unjustified** — the existing state machine and data table are solid, deterministic-friendly foundations.
 
-Verification:
-- Direct file inspection and `grep` verification across all cited files (`src/game/*`, `src/gameplay/*`, `src/anim/*`, `lab/*`, `docs/*`, `public/assets/*`) — passed (`0` unverified source claims; `0` gameplay files modified).
-- `conversation.md` formatting check (trailing whitespace, CRLF, conflict markers, untouched lines 1–584) — verified after edit.
-- Build/test commands (`npm run verify`, `npm run lint`, `npm run build`) — NOT RUN (read-only evaluation task with zero code changes; CI baseline remains green from prior verified run).
-- `git status` / `git diff --check` — NOT RUN (`.git` directory absent in sandbox container).
+However, **all 5 creature types share one monolithic state machine (`stepEnemies`) and identical combat cadence**. Apart from `aggroRadius`, `speed`, `reach`, `scale`, `passive`, and `isBoss`, a Shadow Wolf, Forest Goblin, Lava Golem, and Elder Lava Golem boss behave identically in combat (same 35% `pounce` / 65% `bite` selection, same single-target hit check, same leash logic). Even `boss_golem` phase shifts (`bossPhase` `2 -> 1 -> 0`) are currently cosmetic only. On the Android/rendering side, procedural rigs duplicate geometries and materials heavily per creature instance (64 meshes per wolf; 31 materials per goblin), creating avoidable GPU draw calls and material churn alongside per-frame updates across all active enemies.
 
-Decisions:
-- None implemented (analysis-only task). All recommendations in the delivered report are `PROPOSED` only and require Game Director approval before implementation.
+##### 2. Current Implementation (`VERIFIED` From Source)
 
-Problems / Limitations:
-- Real Android 3×60s benchmark telemetry (`lab/benchmark.html`) remains `BLOCKED` on physical device access; mobile performance impact estimates are derived from static mesh/material/loop inspection and PC telemetry baselines.
-- Out-of-scope observations confirmed from source: `o.hitIn <= 0` in `stepEnemies` checks `d < stat.reach + 0.7` only at impact time without checking player dodge/dash angle, and `stepEnemies` uses `ctx.rand()` at runtime (`enemyAiSystem.ts:562, 581–584`) which shares the post-build RNG object (though after scene build completes). Any future `spawnEnemy` additions must not alter `buildIslandWorldScene` `rand()` order without manifest verification.
+1. **Architecture & Data (`src/gameplay/enemies/stats.ts:6–141`, `src/game/engineEntities.ts:64–91`):**
+   - `ENEMY_STATS` defines tuning for `wolf`, `goblin`, `golem`, `boss_golem`, and `stag` (`minLevel`/`maxLevel`, `baseHp`/`hpPerLvl`, `baseDef`/`defPerLvl`, `xp`/`xpPerLvl`, `scale`, `speed`, `baseDmg`/`heavyDmg`/`dmgPerLvl`, `reach`, `barY`, `respawnMs`, `aggroRadius`, `passive`, `isBoss`).
+   - All runtime creatures share `WolfEntity` (`id`, `kind`, `level`, `def`, `baseDmg`, `heavyDmg`, `xpReward`, `m`, `mats`, `plate`, `home`, `hp`, `maxHp`, `bossPhase` initialized to `2`, `dead`, `flash`, `cool` initialized to `600`, `hitIn`, `dmg`, `wander`, `wait`, `angry`, `slowUntil`, `stunUntil`, `lastCombatAt`, `lastEmissiveHex`).
+2. **Spawning & Island Counts (`src/game/worldBuilders.ts:399–467, 1446–1516, 2199–2235`):**
+   - `spawnEnemy(kind, spot, explicitLevel?)` consumes `rand()` twice (level roll + `wait = rand() * 3000`), adds `m` and `plate.sprite` to `scene`, sets `o.userData.wolf = idx`, and caches emissive `MeshStandardMaterial`s in `o.mats`.
+   - **Island 1 (`seed = 11`):** Up to **20 creatures** — `6` `wolf` (forest, Lv 1–3, `BEACH` distance > 15, spacing > 7), `4` `goblin` (forest, Lv `[3, 4, 6, 7]`, `BEACH` distance > 18, spacing > 6), `4` `golem` (volcano, Lv 10, `VOLCANO` distance > 16, spacing > 8), `1` `boss_golem` (volcano, Lv 15, 17–28 from `VOLCANO` or fallback `{ x: VOLCANO.x - 16, z: VOLCANO.z + 10 }`), `5` `stag` (plains, Lv 1–2, spacing > 7).
+   - **Island 2 (`seed = 29`):** Up to **16 creatures** — `6` `goblin` (forest, Lv 5–8), `5` `wolf` (plains, Lv 4–6), `4` `golem` (volcano, Lv 12–14), `1` `boss_golem` (volcano, Lv 18).
+3. **Update Loop, Detection & Aggro (`src/game/IslandEngine.ts:1610–1649`, `src/game/enemyAiSystem.ts:370–428`, `src/game/skillExecutor.ts:691–693`):**
+   - `IslandEngine.renderFrame` caps `dt <= 50 ms` and executes `stepCombatEntities` and `stepEnemies` every rendered frame.
+   - Safe zone: `safe = ctx.isSand(hero.position.x, hero.position.z)` blocks new aggro and clears `o.angry`.
+   - Stealth & Crouch: `clock < ctx.getStealthUntil()` or `dead` blocks aggro and clears `o.angry`; `shadow_step` also resets `w.angry = false` on all enemies (`skillExecutor.ts:691–693`). Crouching (`ctx.isCrouching()`) scales detection to `stat.aggroRadius * 0.2`.
+   - Damage aggro: `applyDamageToEnemy` and `applyPassiveReflectDamage` (`src/game/combatSystem.ts:181, 268`) set `o.angry = true` on hit (including passive stags and ally-sourced hits).
+4. **Leash, Regeneration & Wander (`src/game/enemyAiSystem.ts:417, 424–426, 569–590`):**
+   - Aggro drops if `dead || safe || isStealthed || leash > 15 || d > 13`.
+   - Unaggroed enemies out of combat for `>= 6000 ms` regenerate `2% maxHp/sec` (and restore `bossPhase` for `boss_golem`).
+   - If `leash > 3.5`, enemies walk home at `0.0022`; otherwise every `3000 + rand() * 4000 ms` they pick a random point within `±2.5` of `home` at speed `0.0013`.
+5. **Movement, Steering & Collision (`src/game/enemyAiSystem.ts:592–622`):**
+   - Moves along direct `(to.x - w.x, to.z - w.z)` toward `hero.position` (chase), `o.home` (return), `o.wander` (idle), or `w - dir * 6` (stag flee).
+   - Resolves against static `ctx.solids` (trees, active nodes, rocks, buildings, NPCs) with fixed push radius `min = q.r + 0.45`. Rejects moves failing `ctx.insideIsland(x, z, 1) && !ctx.isSand(x, z)`.
+6. **Attack Cadence, Boss Phases, Death & Respawn (`src/game/enemyAiSystem.ts:388–412, 436–568`, `src/game/combatSystem.ts:95–168, 272–290`):**
+   - Hostile attack trigger (`d <= stat.reach && o.cool <= 0`): `leap = rand() < 0.35`, `attack(leap ? 'pounce' : 'bite')`, `hitIn = leap ? 700 : 380`, `dmg = leap ? o.heavyDmg : o.baseDmg`, `cool = leap ? 2400 : 1650`.
+   - Hit resolution (`o.hitIn <= 0 && d < stat.reach + 0.7 && !dead`): applies `shieldReduction`, `damageReduction`, Knight `resolveKnightIncomingHit()` (Iron Bastion + thorns reflection), SFX/VFX/floating text, and purely visual shockwaves for `golem`/`boss_golem`. Stun cancels `o.hitIn = -1`; Slow cuts chase speed to `0.5x` (`0.55x` for fleeing stags).
+   - `boss_golem` updates `bossPhase` (`2 -> 1 -> 0`) at `2/3` and `1/3` HP (`combatSystem.ts:184–201, 273–290`), playing shockwave VFX and `"Elder Golem Enraged! HP bar broken!"`.
+   - Defeat clears target lock, drops species loot/XP, saves `localStorage`, tilts mesh over `500 ms`, hides at `2500 ms`, and respawns at `o.home` after `stat.respawnMs` (28–60s) when hero distance from `home` > 9.
+7. **Animation & Asset Pipeline (`src/game/models.ts`, `src/game/fikitHero.ts`, `src/anim/fikitAnim.ts`, `src/game/nameplates.ts`, `public/assets/`):**
+   - Procedural `WolfRig` rigs drive all 5 enemy models (`createWolf` also powers `createCompanionWolf` at `models.ts:1320–1353`).
+   - Visual updates are culled beyond `d >= 28` unless `o.angry` (`enemyAiSystem.ts:623`); emissive writes cache `lastEmissiveHex`; `MobaNameplate.update()` (`nameplates.ts:44–51`) caches `lastKey` so canvas textures only redraw when HP/level/label changes.
+   - `combat.json` + `sneak.json` contain 35 22-bone Mixamo clips (`public/assets/animations/manifest.json`), currently only used by the playable hero (`fikitHero.ts`).
+   - `public/assets/creatures/` already contains `minotaur-base.glb` (22 Mixamo bones, 4,955 tris, 1 material, tested 33/33 `combat.json` compatible in `lab/creatures.ts`) and `alpine-ibex-base.glb` (26 quadruped bones, 2,844 tris, 1 material / 1 draw call, baked `Idle`/`Walk`/`Run`).
 
-Next Steps:
-- Game Director review of the Evaluation Test 01 report and selection of which `PROPOSED` AI/performance phases to approve (recommended starting order: Boss phase + Golem AoE fix -> Per-species AI profiles + pack/howl behaviors + Wolf/Goblin material consolidation -> Distance-based AI/animation throttling + Ibex/Minotaur creature integration).
-- Proceed with existing queued **Item 4 (`scripts/verify-combat.ts`)** so AI behavioral changes can be regression-tested deterministically.
+##### 3. Problems and Weaknesses (`VERIFIED` Unless Marked `ASSUMPTION`)
 
-Approval Required:
-- Game Director sign-off before implementing any `PROPOSED` enemy AI behavior changes, boss mechanics, new creature placements (`minotaur-base.glb` / `alpine-ibex-base.glb`), or rig/material refactors.
+1. **Zero Behavioral Differentiation Across Hostile Species:** Wolves, goblins, golems, and the Elder Golem share identical chase/attack/cooldown logic (`enemyAiSystem.ts:555–568`).
+2. **Cosmetic-Only Boss Phases (`boss_golem`):** Crossing `2/3` and `1/3` HP changes `o.bossPhase` and announces enrage (`combatSystem.ts:273–290`), yet `stepEnemies` never reads `o.bossPhase` — stats, speed, reach, cooldowns, and abilities remain unchanged.
+3. **Visual-Only Golem AoE Slam:** `golem` and `boss_golem` spawn expanding shockwave rings (`endScale` `2.5` / `3.5`) on hit (`enemyAiSystem.ts:494–504`), while damage remains a single-target hero check (`d < stat.reach + 0.7`), miscommunicating AoE danger and ignoring summons.
+4. **Unused Procedural Animation Capabilities:** `createWolf` implements a complete `howling` animation (`models.ts:1749–1830`) that `enemyAiSystem.ts:624` hard-codes to `false`; `createGoblin`, `createGolem`, and `createStag` ignore `_howling`; `createStag.attack` is a no-op.
+5. **No Enemy-to-Enemy Separation & Uniform Obstacle Radius:** Fixed `q.r + 0.45` obstacle push (`enemyAiSystem.ts:605`) ignores creature scale (`0.35` wolf vs `0.98` boss), letting golems clip obstacles; no pairwise enemy separation lets packs stack on the exact same spot.
+6. **Stuck-Prone Straight-Line Steering & Permanent Stag Panic:** When straight-line movement (`enemyAiSystem.ts:593–619`) hits `!insideIsland`, `isSand`, or dense solids, enemies stop (`run = false`) rather than sliding tangentially — especially noticeable when fleeing stags hit borders or trees. Moreover, shooting/hitting a stag sets `o.angry = true` with no calm-down timer until leash (`15`), sand, or stealth resets it.
+7. **Windup Hit Check Ignores Facing/Dodge:** Once `o.hitIn` starts, impact checks only `d < stat.reach + 0.7` (`enemyAiSystem.ts:440`), so dodging behind an enemy still connects if within radius.
+8. **Summons Pull Aggro Onto the Hero:** Ally summons (`ctx.summons`, `enemyAiSystem.ts:305–367`) trigger `o.angry = true` (`combatSystem.ts:268`), which draws enemies toward `hero.position` because summons cannot be targeted by `stepEnemies`.
+9. **Heavy Procedural Mesh & Material Duplication (GPU/Android Bottleneck):**
+   - `createWolf()` (`models.ts:1355–1728`) creates **64 separate `BufferGeometry` + `Mesh` objects per wolf** (including 36 individual mane spike meshes, 18 chest/spine spikes, 12 claw spikes) and per-instance materials (6 wolves = ~384 mesh draw candidates).
+   - `createGoblin()` (`models.ts:2008–2154`) calls `ball()` 23 times + 6 club spikes + 1 handle, creating **31 separate `MeshStandardMaterial`s and 32 `BufferGeometry`s per goblin** (~124 materials on Island 1; ~186 on Island 2).
+   - `createGolem`, `createBossGolem`, and `createStag` similarly create fresh geometries/materials per spawn rather than sharing static assets.
+10. **Uncapped AI Loop Cadence & Pointer Raycast Scope:** All 20 creatures run `stepEnemies` every rendered frame (including distant wandering/idle `solids` loops at `d >= 28` and corpse tilt math). `pointerInput.ts:48–56` recursively traverses all living enemy hierarchies on every `pointerdown`.
+11. **Shared Runtime RNG Reference:** `stepEnemies` consumes `ctx.rand()` (`enemyAiSystem.ts:562, 581–584`). Safe post-build, but any future AI changes touching `spawnEnemy` `rand()` calls during world build risk breaking `seed = 11` determinism.
 
+##### 4. Creature-by-Creature Analysis
+
+- **Shadow Wolf (`wolf`, 6 in Forest Lv 1–3; 5 in Island 2 Plains Lv 4–6):** Speed `0.0046`, reach `1.6`, aggro `5.8`, scale `0.35`, `createWolf` (64 meshes; `bite`, `pounce`, unused `howling`, tail wag/tuck). High potential for pack identity: howling on first sight to alert nearby wolves, flanking offsets when 2+ wolves chase, and telegraphed pounce.
+- **Forest Goblin (`goblin`, 4 in Forest Lv 3–7; 6 in Island 2 Forest Lv 5–8):** Speed `0.0044`, reach `1.75`, aggro `6.4`, scale `0.44`, `createGoblin` (32 meshes, 31 materials; club slam + spin). Needs mechanical distinction from wolves (e.g., opening rock/dart throw at mid-range or low-HP retreat/skirmish) and urgent material/mesh sharing.
+- **Lava Golem (`golem`, 4 in Volcano Lv 10; 4 in Island 2 Lv 12–14):** Speed `0.0031`, `480 HP`, `22 DEF`, reach `2.2`, aggro `6.8`, scale `0.64`, `createGolem` (14 meshes, 3 mats). Needs species-scaled `bodyRadius` collision, synced `hitIn` (`~520 ms` vs `950 ms` slam animation), and real AoE ground-slam damage matching its shockwave VFX.
+- **Elder Lava Golem (`boss_golem`, 1 in Volcano Lv 15; 1 in Island 2 Lv 18):** `1450 HP`, `30 DEF`, speed `0.0032`, reach `2.6`, aggro `8.5`, scale `0.98`, 3-tier `x3` nameplate (`nameplates.ts:92–110`). Largest missed gameplay opportunity: needs active `bossPhase` (`2 -> 1 -> 0`) escalation (faster cadence, telegraphed ground AoE/eruption ring, wider `~22` leash so Mage kiting doesn't force constant 2%/sec regen + phase reset).
+- **Plains Stag (`stag`, 5 in Plains Lv 1–2):** Fastest (`0.0054`), `45 HP`, `passive: true`, scale `0.65`, `createStag` (12 meshes, 3 mats). Drops `meat`, `hide`, and Skinning XP. Needs herd-startle propagation, calm-down timer (`fleeUntil`), grazing pauses, and obstacle-sliding steering (`±45°`) so stags don't stall on trees/coastlines.
+
+##### 5. Recommended Improvements (`PROPOSED` — Prioritized by Impact & Cost)
+
+> **Constraint:** All proposals preserve `seed = 11` world-build `rand()` sequence (using `Math.random()` or an isolated runtime AI PRNG) and avoid rewriting the existing `stepEnemies`/`ENEMY_STATS` architecture.
+
+- **R1 (Priority 1) — Wire Real `boss_golem` Phase Mechanics & Telegraphed Golem AoE Slams**
+  - *Details:* Read `o.bossPhase` in `stepEnemies` (`2 -> 1 -> 0`) to shorten cooldowns/windups, trigger a phase-transition magma pulse, convert `golem`/`boss_golem` heavy `'pounce'` into a telegraphed ground-ring AoE slam hitting hero + summons, widen boss leash (`~22`), and sync golem `hitIn` to animation peak.
+  - *Why it matters:* Resolves the mismatch between the boss's `"Enraged!"` / shockwave presentation and zero mechanical escalation.
+  - *Expected gameplay benefit:* Turns the volcano boss into a skill-based encounter rewarding dodge/block timing across all 3 classes.
+  - *Technical complexity:* `Low–Medium`.
+  - *Performance impact:* Negligible (1 boss per island; reuses `CombatVfxManager` ring geometry).
+  - *Dependencies and risks:* Balance check needed against Lv 12–15 player HP (`src/game/data.ts`) and volcano crater lava burn zones (`IslandEngine.ts:2144–2185`).
+
+- **R2 (Priority 1) — Data-Driven Species AI Profiles + Wolf Howl/Flanking & Stag Calm/Steering**
+  - *Details:* Extend `ENEMY_STATS` with optional behavior tuning (`leashRadius`, `bodyRadius`, `behavior`, `windupMs`). Trigger `createWolf`'s existing `howling` animation (`~900 ms`) to alert nearby wolves (`d < 9`) with slight flanking angles; add stag `fleeUntil` calm timer + herd startle (`d < 5`) + `±45°` tangent fallback steering; add `q.r + stat.bodyRadius` collision and pairwise enemy separation (`d < 20`).
+  - *Why it matters:* Activates already-implemented rig features (`howling`) and eliminates pack stacking and stag wall-stalling.
+  - *Expected gameplay benefit:* Distinct ecological feel per zone (pack hunters in forest, scattering herds in plains, heavy bruisers in volcano).
+  - *Technical complexity:* `Low–Medium`.
+  - *Performance impact:* Neutral (`<= 20` enemies => tiny pairwise separation check only within `d < 20`).
+  - *Dependencies and risks:* Must keep runtime randomness isolated from `worldBuilders` `rand()`, preserve crouch `0.2x` detection and `shadow_step`/`shadow_veil` stealth clears, and add coverage in queued `scripts/verify-combat.ts`.
+
+- **R3 (Priority 1 / Performance) — Consolidate Procedural Enemy Meshes & Materials (Wolf & Goblin First)**
+  - *Details:* Merge static vertex-colored parts in `createWolf` (64 meshes -> ~10 articulated sub-groups) and share cached `BufferGeometry`/`MeshStandardMaterial`s in `createGoblin` (31 materials -> 2–3 shared templates, isolating emissive hit flash via single-clone-on-flash or 1 shared-per-entity flashable material).
+  - *Why it matters:* Eliminates ~300+ redundant mesh draw candidates and ~120–180 redundant shader/material instances across Island 1 and Island 2.
+  - *Expected gameplay benefit:* Higher, steadier FPS and lower memory pressure on Android WebGL without altering gameplay or visual silhouettes.
+  - *Technical complexity:* `Medium` (animated sub-groups and `o.userData.wolf` raycast tags must stay intact).
+  - *Performance impact:* **High positive GPU/Android impact** (cuts enemy main-pass and shadow-pass draw calls by ~65–80%).
+  - *Dependencies and risks:* Naive material sharing breaks per-enemy `o.mats` emissive hit/stun/slow flashes unless flash materials are isolated per active/flashing entity.
+
+- **R4 (Priority 2) — Distinct Goblin Skirmish Behavior & Windup Readability**
+  - *Details:* Give `goblin` a mid-range thrown pebble/dart (reusing projectile infrastructure) or low-HP evade step (`hp < 25%`) + wider camp patrol, plus clearer heavy-attack windup telegraphs across enemies.
+  - *Why it matters:* Differentiates Forest Goblins mechanically from Shadow Wolves in the same biome.
+  - *Expected gameplay benefit:* Richer tactical variety for melee/ranged classes.
+  - *Technical complexity:* `Medium`.
+  - *Performance impact:* Low (bounded projectile/VFX pools).
+  - *Dependencies and risks:* Enemy projectiles must obey Knight block/Iron Bastion, Mage Aether Barrier, and Island 2 scaling.
+
+- **R5 (Priority 2 / Performance) — Distance-Tiered AI Ticks & Raycast Pre-Filtering**
+  - *Details:* Stagger `stepEnemies` updates for distant idle creatures (`!o.angry && d >= 28` at ~2–5 Hz, skipping `solids` loops when stationary), and filter `ctx.wolves` by distance (`< 22`) or lightweight bounds before `ray.intersectObjects(..., true)` on `pointerdown` (`pointerInput.ts:48–54`).
+  - *Why it matters:* Protects CPU frame budget (`p95`/`max` frame time) as creature counts grow on current and future islands.
+  - *Expected gameplay benefit:* Fewer micro-stutters on mobile touch input and movement.
+  - *Technical complexity:* `Low`.
+  - *Performance impact:* **Medium–High positive CPU impact**.
+  - *Dependencies and risks:* Accumulate `dt` accurately for `o.dead` respawn timers and regen; keep `TARGET_LOCK_RANGE` (`16`) consistent.
+
+- **R6 (Priority 3 / Asset Upgrade) — Wire Bundled `alpine-ibex-base.glb` & `minotaur-base.glb` + Unused Combat Clips**
+  - *Details:* Optionally adopt already-bundled `alpine-ibex-base.glb` (1 draw call) and `minotaur-base.glb` (22 Mixamo bones, 33/35 `combat.json` clips including unused `Zombie attack`, `Punch cross`, `Kick`, `Knockback`, `Hit chest`, `Death`) using cached `GLTFLoader` + skeleton cloning and `d < 28` `AnimationMixer` sleep culling.
+  - *Why it matters:* High-quality 3D assets already sit in `public/assets/creatures/` (~3.6 MB) and pass `lab/creatures.ts`.
+  - *Expected gameplay benefit:* Major visual upgrade for wildlife/elites at **1 draw call per creature**.
+  - *Technical complexity:* `Medium–High` (requires `WolfRig` adapter, `SkeletonUtils.clone`, `timeScale ~0.82` leg tuning per `docs/NEW-ASSET-PACKS.md:47`, and ACES lighting check).
+  - *Performance impact:* Large draw-call savings vs procedural meshes, offset slightly by skeletal animation CPU cost (mitigated via `d < 28` culling).
+  - *Dependencies and risks:* Requires explicit **Game Director approval**, preservation of `seed = 11` `rand()` order, and passing `npm run verify:manifest` if Island 1 spawns change.
+
+##### 6. Performance Recommendations (PC + Android Focus)
+
+1. **Mesh & Material Consolidation (Primary GPU Lever):** Merge static wolf spikes/shells and share goblin geometries/materials (`R3`) to slash both main-camera draw calls and `512x512` mobile shadow-map (`worldBuilders.ts:294`) render cost.
+2. **Three-Tier Distance AI & Animation LOD:** Full 60 Hz (`o.angry || d < 18`), ~15 Hz (`18 <= d < 28`), and ~2 Hz regen/respawn-only (`d >= 28`, keeping existing `userData.update` animation cull at `d >= 28`).
+3. **Preserve Session Entity Pooling & Pool Floating Damage Popups:** `stepEnemies` already pools enemy instances across death/respawn (`o.dead` hides and resets the existing rig at `enemyAiSystem.ts:397–406`). Keep this pattern for any GLB creatures, and consider pooling `FloatingTextEffect` `CanvasTexture` sprites in `src/game/vfx.ts` to reduce GC spikes during multi-target AoE combat.
+4. **Pre-Filter Pointer Raycasts:** Restrict `ray.intersectObjects` in `pointerInput.ts:48–54` to nearby non-dead enemies (`d < 22`) before traversing child meshes.
+
+##### 7. Missing Information (`UNVERIFIED` / `ASSUMPTION` Gaps)
+
+1. **Physical Android 3x60s Telemetry (`BLOCKED`):** No real-device `lab/benchmark.html` JSON captures exist yet in `docs/performance/`; Android impact estimates are inferred from PC baselines (`44.99 FPS`, median `16.7 ms`, p95 `33.4 ms`, `~350` draw calls, `~401k` tris) and static mesh/material inspection.
+2. **Active Combat Benchmark Runs:** Recorded PC runs were predominantly idle/settle windows; multi-enemy aggro + AoE VFX `p95` spikes have not yet been profiled in `islandBenchmark.ts`.
+3. **Live Runtime Manifest Re-Export:** No live browser run was executed during this read-only evaluation; exact runtime `place()` vs fallback coordinates for all 20 Island 1 enemies were not re-exported in this session (last headless verification on 2026-12-09 matched `11/11` enemies `9–19` against `docs/island-runtime-manifest.json`).
+4. **External Unbundled Packs (`/home/elreec/Downloads/fikit/`):** Only `minotaur-base.glb`, `alpine-ibex-base.glb`, and docs (`docs/NEW-ASSET-PACKS.md`) exist in this repo workspace.
+5. **Game Director Roster Intent (`ASSUMPTION`):** Whether `minotaur` / `alpine-ibex` belong on Island 1, Island 2, or future islands requires explicit Game Director confirmation.
+
+##### 8. Suggested Implementation Roadmap (`PROPOSED` — Incremental `كتلة-كتلة`)
+
+- **Phase 0 (Pre-requisite, Queued Item 4):** Add `scripts/verify-combat.ts` (`npm run verify`) covering damage formulas, stealth/crouch, shields/Knight Bastion, stun cancel, and AI aggro/leash invariants.
+- **Phase 1:** Boss phase mechanics (`o.bossPhase`), telegraphed golem/boss AoE slam, wider boss leash, synced `hitIn`, and summon aggro handling (`R1`).
+- **Phase 2:** `ENEMY_STATS` species AI profiles, wolf howling/pack alert/flanking, stag calm timer/herd flee/tangent steering, pairwise separation, and `bodyRadius` collision (`R2`).
+- **Phase 3:** Wolf/goblin mesh merging + shared material refactor, 3-tier distance AI throttling, and `pointerInput.ts` raycast pre-filter (`R3`, `R5`).
+- **Phase 4:** Physical Android 3x60s benchmark gate via `lab/benchmark.html` before/after Phase 3.
+- **Phase 5 (Pending Approval):** Goblin skirmish tactics (`R4`) and optional `alpine-ibex-base.glb` / `minotaur-base.glb` integration (`R6`) gated by `npm run verify:manifest`.
+
+##### 9. Final Verdict — The 3 Most Valuable Improvements
+
+1. **Real `boss_golem` Phase Mechanics & Telegraphed Golem AoE Slams (`R1`):** Closes the largest gameplay/presentation gap at minimal cost and zero asset risk.
+2. **Wolf & Goblin Mesh/Material Consolidation + Distance-Tiered AI Throttling (`R3` + `R5`):** Removes ~150+ redundant materials and ~300+ mesh draw candidates, delivering the biggest Android frame-pacing safety margin.
+3. **Lightweight Species AI Profiles — Wolf Pack Howling/Flanking & Stag Calm/Steering (`R2`):** Activates already-built `howling` animation code and fixes passive stag wall-stalling while preserving the clean `stepEnemies` architecture.
+
+---
+
+#### Task Metadata (`AGENTS.md` Template)
+
+- **Work Completed:** Audited all AI, combat, spawning, rig, animation, VFX, nameplate, pointer-picking, and performance docs/source files; wrote and stored the complete 9-section analysis report above.
+- **Files Modified:**
+  - `conversation.md` — Added the full 9-section Evaluation Test 01 report inside Section 10 (`Agent Reports`). Zero gameplay source files, assets, configs, or other project files modified.
+- **Verification:**
+  - Direct source & doc inspection across `AGENTS.md`, `conversation.md`, `docs/*`, `src/game/*`, `src/gameplay/*`, `src/anim/*`, `lab/creatures.ts`, `public/assets/*` — passed (`0` unverified source claims; `0` gameplay files touched).
+  - Read-back verification of `conversation.md` contents and formatting check (no CRLF, no conflict markers, no trailing whitespace, historical lines `1–584` intact) — verified after edit.
+  - `npm run verify`, `npm run lint`, `npm run build` — NOT RUN (documentation-only update to `conversation.md`; zero code changes).
+  - `git status` / `git commit` / `git push` — NOT RUN (`.git` absent in sandbox; Git operations reserved for project owner).
+- **Decisions:** None implemented (all recommendations `R1–R6` and Phases `0–5` are `PROPOSED` awaiting Game Director sign-off).
+- **Problems / Limitations:** Physical Android 3x60s telemetry (`lab/benchmark.html`) remains `BLOCKED`; out-of-scope observations documented in Section 3 (`hitIn` facing/dodge check, ally-triggered aggro, `stepEnemies` runtime `ctx.rand()`).
+- **Next Steps:** Game Director review and approval of desired `PROPOSED` phases; proceed with queued Item 4 (`scripts/verify-combat.ts`).
+- **Approval Required:** Game Director approval before implementing any `R1–R6` AI, balance, rig, or asset changes.
