@@ -358,3 +358,19 @@
 
 - 2026-12-10: حذف esbuild (تعارض peer مع vite@8) والحزم الميتة (@google/genai, express, dotenv, @types/express) + إضافة CI workflow. npm install يعمل بدون --legacy-peer-deps.
 
+### assistant — 2026-12-09 (تقطيع IslandEngine.ts — البند 1)
+- القرار: تقسيم `IslandEngine.ts` إلى وحدات متخصصة مع الحفاظ التام على تسلسل `rand()` لـ `seed=11` وترتيب إضافة عناصر المشهد للـ runtime manifest.
+- النتيجة:
+  - `src/game/worldBuilders.ts` (2,269 سطراً): بناء مشاهد الجزيرة 1 و2 والـ customAdapter والقارب والميني ماب والأراضي والمباني والبئر والمزرعة والسوق.
+  - `src/game/skillExecutor.ts` (983 سطراً): تنفيذ الهجوم الأساسي والمهارات النشطة والـ Ultimate ومولّدات المقذوفات وضربات السماء والفخاخ والاستدعاءات.
+  - `src/game/enemyAiSystem.ts` (647 سطراً): تجدد الموارد وحلقة الكيانات القتالية وذكاء الأعداء ومنطق صد/ارتداد الفارس.
+  - انخفض `src/game/IslandEngine.ts` من 6,267 إلى **2,540** سطراً (تقليص 59%) مع إضافة `NpcEntity` و`LavaPool` إلى `src/game/engineEntities.ts`.
+- الملفات: `src/game/IslandEngine.ts`، `src/game/worldBuilders.ts`، `src/game/skillExecutor.ts`، `src/game/enemyAiSystem.ts`، `src/game/engineEntities.ts`.
+- التحقق: `npm run verify` (zones + saves + stats + skills + passives + targeting + islands 59/59) ✅، `npm run lint` (`tsc --noEmit`) ✅، `npm run build` ✅.
+- فحص Manifest المتصفح (`window.__AVALLON_EXPORT_ISLAND_MANIFEST__()` عبر Chromium headless):
+  - `npx tsx scripts/verify-zones.ts` على الـ manifest المُصدَّر: ✅ (`outlineSamples: 220`, `outlineMaxDelta: 1.42e-14`, `regionCells: 2812` بـ `0` أخطاء، `12` anchors بـ `0` انحراف عن الجغرافيا الحالية).
+  - مقارنة الـ manifest المُصدَّر مع `docs/island-runtime-manifest.json` (لقطة `2026-12-02`): تطابق **100%** في الأشجار (`208/208`)، الموارد (`181/181`)، الـ scatter المجمّع (`5270/5270`)، الـ NPCs (`3/3`)، برك الحمم (`3/3`)، والأعداء `9–19` (`11/11`). الفروقات المسجّلة في `npm run verify:manifest` ناتجة عن تغييرات سابقة قبل التقطيع (حذف `campfire` في `2026-12-03`، تحويل حواف/برك الحمم وأسوار المزرعة إلى `InstancedMesh`، واختلاف شرط `!onPath` للذئاب `enemy-687..695` عن لقطة ديسمبر 2).
+  - ملاحظة: بيئة التشغيل لا تحتوي `.git` لتصدير `before.json` من الكومِت السابق مباشرة؛ يُنصح بتشغيل `npm run verify:manifest -- before.json after.json` محلياً بين الكومِت السابق وهذا التعديل للتأكيد الحاسم 100%.
+- الحالة: ✅ تم (مع الالتزام بالتنفيذ كتلة-كتلة وتحديث `conversation.md` والـ gates في كل خطوة قادمة)
+
+
