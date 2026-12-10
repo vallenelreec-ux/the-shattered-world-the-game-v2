@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%}[hidden]{display:none!important}</style>
+<title>ذئب الظلال</title>
+<style>
+/* layout: full-height stage, title on top, view buttons below */
+:root{--bg:#eef1ee;--fg:#1f2b22;--panel:#ffffff;--accent:#4f6b47;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 0;text-align:center}
+h1{font-size:1.25rem;margin:0}
+p{margin:2px 0 0;font-size:.85rem;opacity:.75}
+#stage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+canvas{display:block;position:absolute;inset:0}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 12px 12px}
+nav button{padding:6px 12px}
+button{font:inherit;border:1px solid var(--accent);background:var(--panel);color:var(--fg);border-radius:8px;padding:7px 18px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap">
+<header dir="rtl"><h1>ذئب الظلال</h1><p id="msg">اسحب بإصبعك لتدويره. كل شيء مبني بالكود.</p></header>
+<div id="stage"></div>
+<nav dir="rtl">
+<button data-a="0">أمام</button><button data-a="-1.5708">جانب</button><button data-a="3.1416">خلف</button>
+<button id="walk" aria-pressed="false">مشي</button><button id="run" aria-pressed="false">جري</button><button data-k="bite">هجوم: عضّة</button><button data-k="pounce">هجوم: انقضاض</button><button id="howl" aria-pressed="false">عواء</button><button id="spin" aria-pressed="false">دوران</button>
+</nav>
+<script src="../lib/three.min.js"></script>
+<script>
+function createWolf(){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={back:0x3d444e,side:0x69727e,belly:0xc9c6bd,dark:0x282c33,ear:0x8d6a66,nose:0x14161a,eye:0xffb52e,claw:0xded8c8};
+  const vmat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,side:THREE.DoubleSide});
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  function mesh(tris,colors,parent){
+    const pos=[],col=[];
+    tris.forEach((t,i)=>{const c=new THREE.Color(colors[i]).multiplyScalar(.93+rnd()*.14);t.forEach(v=>{pos.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)})});
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,vmat);m.castShadow=true;parent.add(m);return m;
+  }
+  // skin: points [x,y,z,rx,ry] along a path; paint(heightInRing, ringIndex) picks the colour
+  function skin(path,paint,parent,n=12,jit=.045){
+    const P=path.map(p=>V(p[0],p[1],p[2]));
+    const R=path.map((p,k)=>{
+      const t=P[Math.min(k+1,P.length-1)].clone().sub(P[Math.max(k-1,0)]).normalize();
+      let side=V(1,0,0);side.addScaledVector(t,-side.dot(t)).normalize();
+      let up=new THREE.Vector3().crossVectors(t,side);if(up.y<0||(Math.abs(up.y)<.01&&up.z<0))up.negate();
+      return Array.from({length:n},(_,i)=>{const a=(i+(k%2)*.5)/n*Math.PI*2,j=1+(rnd()-.5)*jit*2;
+        return {v:P[k].clone().addScaledVector(side,Math.sin(a)*p[3]*j).addScaledVector(up,Math.cos(a)*p[4]*j),h:Math.cos(a)}});
+    });
+    const T=[],Cl=[],push=(a,b,c,k)=>{T.push([a.v,b.v,c.v]);Cl.push(paint((a.h+b.h+c.h)/3,k))};
+    for(let k=0;k<R.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n;push(R[k][i],R[k][j],R[k+1][i],k);push(R[k][j],R[k+1][j],R[k+1][i],k)}
+    for(const k of [0,R.length-1])for(let i=1;i<n-1;i++)push(R[k][0],R[k][i],R[k][i+1],k);
+    mesh(T,Cl,parent);
+  }
+  const coat=h=>h>.55?C.back:h>-.45?C.side:C.belly;
+  const spike=(base,tip,w,c,parent)=>{
+    const d=tip.clone().sub(base).normalize(),a=new THREE.Vector3().crossVectors(d,V(.3,.2,1)).normalize().multiplyScalar(w),b=new THREE.Vector3().crossVectors(d,a);
+    const q=[base.clone().add(a),base.clone().add(b),base.clone().sub(a),base.clone().sub(b)];
+    mesh(q.map((p,i)=>[p,q[(i+1)%4],tip]),[c,c,c,c],parent);
+  };
+  const group=(parent,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g};
+
+  const root=new THREE.Group(),body=group(root,0,0,0);
+  skin([[0,2.5,-2.0,.25,.25],[0,2.55,-1.7,.62,.65],[0,2.55,-1.1,.66,.7],[0,2.52,-.45,.52,.55],[0,2.5,.2,.68,.78],[0,2.55,.8,.8,.98],[0,2.65,1.3,.7,.86],[0,2.85,1.65,.45,.55]],coat,body,14);
+  // neck, head
+  const neck=group(body,0,2.95,1.25);
+  skin([[0,-.15,-.15,.62,.72],[0,.25,.3,.5,.58],[0,.62,.65,.4,.46],[0,.85,.9,.36,.4]],coat,neck,12);
+  const head=group(neck,0,.85,.85);
+  skin([[0,0,-.35,.3,.3],[0,.08,0,.54,.46],[0,.08,.38,.5,.4],[0,-.02,.62,.3,.29],[0,-.1,1.02,.21,.2],[0,-.11,1.38,.15,.14]],
+    (h,k)=>h>.5?C.back:h<-.1?C.belly:C.side,head,12,.025);
+  skin([[0,-.1,1.35,.11,.09],[0,-.08,1.52,.09,.07]],()=>C.nose,head,7,0);
+  const jaw=group(head,0,-.2,.35);
+  skin([[0,-.03,0,.3,.14],[0,-.09,.45,.18,.09],[0,-.09,.92,.11,.06]],()=>C.belly,jaw,8,0);
+  for(const s of [-1,1]){
+    spike(V(s*.13,-.22,1.18),V(s*.13,-.43,1.2),.035,C.claw,head);
+    // ears
+    const a=V(s*.16,.42,.12),b=V(s*.52,.3,.02),c=V(s*.34,.36,-.2),t=V(s*.5,1.02,-.1);
+    mesh([[a,b,t],[b,c,t],[c,a,t]],[C.ear,C.back,C.back],head);
+    // eyes and brows
+    const eye=new THREE.Mesh(new THREE.OctahedronGeometry(.085),new THREE.MeshBasicMaterial({color:C.eye}));
+    eye.position.set(s*.31,.15,.63);eye.scale.set(1,.65,.7);eye.rotation.z=s*.35;head.add(eye);
+    spike(V(s*.12,.23,.68),V(s*.5,.4,.45),.07,C.dark,head);
+    // cheek fur
+    for(let i=0;i<4;i++)spike(V(s*.4,.02-i*.12,.18),V(s*(.8-i*.05),-.1-i*.17,-.12),.13,i<2?C.side:C.belly,head);
+  }
+  // mane, chest and spine tufts
+  for(let r=0;r<4;r++)for(let i=0;i<9;i++){
+    const a=(i/8-.5)*4.4,rad=.58-r*.05,y=-.05+r*.2,z=r*.24;
+    const base=V(Math.sin(a)*rad*.85,y+Math.cos(a)*rad*.9,z);
+    spike(base,base.clone().add(V(Math.sin(a)*.22,Math.cos(a)*.2-.08,-.52-rnd()*.15)),.15,Math.cos(a)>.4?C.back:C.side,neck);
+  }
+  for(let i=0;i<7;i++){const x=(i%3-1)*.24,y=2.55-Math.floor(i/3)*.3;spike(V(x,y,1.62-Math.abs(x)*.4),V(x*1.3,y-.6,1.75-Math.abs(x)*.4),.17,C.belly,body)}
+  for(let i=0;i<11;i++){const z=1.0-i*.27,y=z>.5?3.38:z>-.2?3.15:z>-.8?2.95:3.12;spike(V(0,y,z),V(0,y+.26,z-.42),.13,C.back,body)}
+  // tail
+  const tail=group(body,0,2.8,-1.8);
+  skin([[0,0,0,.2,.2],[0,-.18,-.45,.34,.34],[0,-.55,-.95,.42,.42],[0,-.95,-1.35,.33,.33],[0,-1.3,-1.7,.12,.12],[0,-1.45,-1.9,.02,.02]],
+    (h,k)=>k>=3?C.belly:coat(h),tail,10,.12);
+  // legs: hip -> knee -> ankle -> paw
+  const legs=[];
+  for(const front of [true,false])for(const s of [-1,1]){
+    const hip=group(body,s*(front?.55:.48),front?2.45:2.5,front?.95:-1.35);
+    const k=front?[0,-1.05,-.1]:[0,-.9,.38];
+    skin(front?[[-s*.1,.4,0,.24,.42],[0,-.2,-.05,.28,.34],[0,-.65,-.1,.18,.23],[k[0],k[1],k[2],.15,.17]]
+              :[[-s*.08,.35,0,.28,.52],[0,-.15,.08,.33,.5],[0,-.55,.28,.24,.32],[k[0],k[1],k[2],.15,.17]],
+      h=>h>-.2?C.side:C.back,hip,10);
+    const knee=group(hip,...k);
+    const foot=front?V(0,.2-(2.45+k[1]),.08):V(0,.2-(2.5+k[1]),-.34);
+    const mid=front?V(0,foot.y*.7,0):V(0,foot.y*.45,-.55);
+    skin([[0,.05,0,.16,.18],[mid.x,mid.y,mid.z,.12,.13],[foot.x,foot.y,foot.z,.12,.13]],()=>C.side,knee,8);
+    skin([[0,foot.y+.07,foot.z-.12,.15,.14],[0,foot.y-.03,foot.z+.1,.22,.17],[0,foot.y-.1,foot.z+.36,.18,.1]],()=>C.dark,knee,9,.02);
+    for(const t of [-.11,0,.11])spike(V(t,foot.y-.12,foot.z+.34),V(t,foot.y-.19,foot.z+.52),.035,C.claw,knee);
+    legs.push({hip,knee,front,s,run:(front?0:Math.PI)+(s<0?0:.45),phase:front?(s<0?0:Math.PI):(s<0?Math.PI*1.5:Math.PI*.5)});
+  }
+  let w=0,r=0,h=0,last=0,gait=0,sprint=0,atk=null;
+  const DUR={bite:800,pounce:1200};
+  const ease=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
+  const pulse=(a,b,c,d,x)=>ease(a,b,x)*(1-ease(c,d,x));
+  root.userData.attack=type=>{if(!atk)atk={type,start:null}};
+  root.userData.update=(t,walking,howling,running)=>{
+    const dt=Math.min(50,Math.max(0,t-last));last=t;
+    w+=((walking?1:0)-w)*.08;r+=((running?1:0)-r)*.08;h+=((howling?1:0)-h)*.06;
+    gait+=dt*.006;sprint+=dt*.012;
+    for(const l of legs){
+      const p=gait+l.phase,q=sprint+l.run;
+      l.hip.rotation.x=Math.sin(p)*.38*w+(Math.sin(q)*.8)*r;
+      l.knee.rotation.x=Math.max(0,-Math.cos(p))*.55*w+Math.max(0,-Math.cos(q))*(l.front?1.3:.9)*r;
+    }
+    let y=Math.abs(Math.sin(gait))*.07*w+Math.max(0,Math.sin(sprint+1.2))*.38*r,z=0;
+    let pitch=Math.sin(sprint)*.11*r,nx=.25*r-.55*h+Math.sin(t*.002)*.025,hx=-.15*r-.75*h,jx=.07+.42*h+.18*r,roll=0;
+    if(atk){
+      if(atk.start===null)atk.start=t;
+      const k=(t-atk.start)/DUR[atk.type];
+      if(k>=1)atk=null;
+      else if(atk.type==='bite'){
+        const wind=pulse(0,.28,.3,.45,k),lunge=pulse(.3,.48,.65,1,k);
+        z+=-.35*wind+.6*lunge;y-=.22*wind+.1*lunge;
+        nx+=-.3*wind+.5*lunge;hx+=-.2*wind-.2*lunge;
+        jx+=.85*pulse(.12,.32,.46,.52,k);
+        roll=Math.sin(k*60)*.16*pulse(.52,.58,.68,.8,k);
+        for(const l of legs){l.hip.rotation.x+=(l.front?-.25:.3)*lunge;if(!l.front)l.knee.rotation.x+=.35*wind}
+      }else{
+        const crouch=pulse(0,.2,.22,.34,k),air=Math.sin(Math.PI*ease(.24,.76,k)),land=pulse(.7,.78,.8,1,k),rear=pulse(.22,.4,.52,.7,k);
+        y+=1.5*air-.35*crouch-.2*land;z+=1.1*pulse(.24,.72,.82,1,k);
+        pitch+=.1*crouch-.5*rear+.18*pulse(.55,.68,.76,.9,k);
+        nx+=.2*rear;jx+=.6*pulse(.25,.4,.7,.8,k);
+        for(const l of legs){
+          if(l.front){
+            const swipe=pulse(.48,.6,.68,.82,k)*(l.s<0?1:.7);
+            l.hip.rotation.x+=-1.25*rear+.35*swipe;l.knee.rotation.x+=1.1*rear*(1-swipe);
+          }else{l.hip.rotation.x+=-.35*crouch+.55*air;l.knee.rotation.x+=.6*crouch+.25*air}
+        }
+      }
+    }
+    // pitch the body around the hips
+    const py=2.5,pz=-1.35,c=Math.cos(pitch),n=Math.sin(pitch);
+    body.rotation.x=pitch;body.position.set(0,y+py-(py*c-pz*n),z+pz-(py*n+pz*c));
+    neck.rotation.x=nx;head.rotation.x=hx;head.rotation.z=roll;jaw.rotation.x=jx;
+    tail.rotation.x=.75*r;tail.rotation.y=Math.sin(t*(w+r>.5?.007:.0025))*.22*(1-r*.6);
+  };
+  root.userData.update(0,false,false);
+  return root;
+}
+const stage=document.getElementById('stage');
+try{
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xdfeaff,0x6b5a48,.75));
+  const sun=new THREE.DirectionalLight(0xffe8c8,.85);sun.position.set(3,12,6);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;
+  Object.assign(sun.shadow.camera,{left:-6,right:6,top:9,bottom:-3});scene.add(sun);
+  const rim=new THREE.DirectionalLight(0x9fc4ff,.35);rim.position.set(-6,5,-5);scene.add(rim);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.2}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const hero=createWolf();scene.add(hero);
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;
+    const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(3.3/t,4.9/(t*cam.aspect));
+    cam.position.set(0,2.4+d*.16,d);cam.lookAt(0,2.4,0);cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);resize();
+  let target=-.9,angle=-.9,spin=false,px=null;
+  const mode={walk:false,run:false,howl:false};
+  const show=()=>Object.keys(mode).forEach(k=>document.getElementById(k).setAttribute('aria-pressed',mode[k]));
+  Object.keys(mode).forEach(k=>document.getElementById(k).onclick=()=>{const v=!mode[k];Object.keys(mode).forEach(j=>mode[j]=false);mode[k]=v;show()});
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{mode.howl=false;show();hero.userData.attack(b.dataset.k)});
+  const spinBtn=document.getElementById('spin');
+  const setSpin=v=>{spin=v;spinBtn.setAttribute('aria-pressed',v)};
+  spinBtn.onclick=()=>setSpin(!spin);
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{setSpin(false);const a=+b.dataset.a;target=a+Math.round((angle-a)/(Math.PI*2))*Math.PI*2});
+  stage.onpointerdown=e=>{px=e.clientX;setSpin(false);stage.setPointerCapture(e.pointerId)};
+  stage.onpointermove=e=>{if(px!==null){target+=(e.clientX-px)*.012;px=e.clientX}};
+  stage.onpointerup=stage.onpointercancel=()=>px=null;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setAnimationLoop(t=>{
+    if(spin)target+=.01;
+    angle+=(target-angle)*.15;hero.rotation.y=angle;
+    hero.userData.update(t,mode.walk,mode.howl,mode.run);
+    renderer.render(scene,cam);
+  });
+}catch(e){document.getElementById('msg').textContent='تعذّر تشغيل الرسم ثلاثي الأبعاد. جرّب متصفحاً آخر.';console.error(e)}
+</script>

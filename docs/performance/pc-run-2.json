@@ -1,0 +1,4928 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "avallon-island-idle-v1",
+  "generatedAt": "2026-12-02T17:47:01.211Z",
+  "status": "timeout",
+  "scenario": "Load the game, wait for the island to settle, then record without player input or open menus.",
+  "durationMs": 50722.99999999962,
+  "frames": 607,
+  "fps": 11.966957790351607,
+  "frameTimeMs": {
+    "median": 16.70000000001164,
+    "p95": 33.5,
+    "max": 25728.600000000006
+  },
+  "rendering": {
+    "width": 1140,
+    "height": 748,
+    "cssWidth": 912,
+    "cssHeight": 599,
+    "pixelRatio": 1.25,
+    "shadowMapEnabled": true,
+    "averages": {
+      "drawCalls": 373.1795716639209,
+      "triangles": 406599.86820428335
+    },
+    "rendererMemoryCounts": {
+      "geometries": 456,
+      "textures": 15
+    }
+  },
+  "device": {
+    "label": "PC: Linux / Chromium (OpenCode in-app browser)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36",
+    "platform": "Linux x86_64",
+    "devicePixelRatio": 1.25,
+    "screen": {
+      "width": 1536,
+      "height": 864
+    },
+    "language": "en-US",
+    "hardwareConcurrency": 4,
+    "deviceMemoryGiB": 8,
+    "webglVendor": "Google Inc. (Intel)",
+    "webglRenderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (TGL GT2), OpenGL ES 3.2)",
+    "userAgentData": {
+      "brands": [
+        {
+          "brand": "Not?A_Brand",
+          "version": "24"
+        },
+        {
+          "brand": "Chromium",
+          "version": "152"
+        }
+      ],
+      "mobile": false,
+      "platform": "Linux"
+    }
+  },
+  "memory": {
+    "usedJSHeapBytes": 72114406,
+    "totalJSHeapBytes": 102865906,
+    "jsHeapLimitBytes": 4395630592
+  },
+  "samples": [
+    {
+      "elapsedMs": 22.89999999961583,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 419,
+      "triangles": 407246,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 72.89999999961583,
+      "frameMs": 50,
+      "drawCalls": 367,
+      "triangles": 406908,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 172.89999999961583,
+      "frameMs": 100,
+      "drawCalls": 366,
+      "triangles": 406904,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 222.89999999961583,
+      "frameMs": 50,
+      "drawCalls": 365,
+      "triangles": 406854,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 306.2999999996391,
+      "frameMs": 83.40000000002328,
+      "drawCalls": 362,
+      "triangles": 406730,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 322.89999999961583,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 362,
+      "triangles": 406730,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 356.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 360,
+      "triangles": 406682,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 372.89999999961583,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 360,
+      "triangles": 406682,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 422.89999999961583,
+      "frameMs": 50,
+      "drawCalls": 359,
+      "triangles": 406462,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 439.49999999962165,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 472.89999999961583,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 506.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 539.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 572.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 606.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 622.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 656.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 672.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 706.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 739.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 756.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 772.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 789.4999999996217,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 839.4999999996217,
+      "frameMs": 50,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 856.1999999996333,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 872.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 889.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 922.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 939.4999999996217,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 972.8999999996158,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 989.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1022.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1056.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1072.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1089.4999999996217,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1106.1999999996333,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1139.4999999996217,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1156.299999999639,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1189.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1206.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1239.4999999996217,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1256.299999999639,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1272.8999999996158,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1289.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1322.9999999996217,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1356.299999999639,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1372.8999999996158,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1389.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1422.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1439.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1456.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1472.9999999996217,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1506.299999999639,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1522.8999999996158,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1539.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1556.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1572.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1589.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1606.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1639.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1656.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1689.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1722.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1756.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1772.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1789.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1822.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1839.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1872.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1889.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1906.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1922.8999999996158,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1939.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 1972.8999999996158,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2006.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2022.8999999996158,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2056.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2089.4999999996217,
+      "frameMs": 33.19999999998254,
+      "drawCalls": 358,
+      "triangles": 406410,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2106.299999999639,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 358,
+      "triangles": 406410,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2122.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 358,
+      "triangles": 406410,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2156.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 359,
+      "triangles": 406434,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2172.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 359,
+      "triangles": 406434,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2206.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 362,
+      "triangles": 406642,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2222.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 365,
+      "triangles": 406652,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2256.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 365,
+      "triangles": 406652,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2272.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 365,
+      "triangles": 406652,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2289.4999999996217,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 365,
+      "triangles": 406652,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2322.899999999616,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 366,
+      "triangles": 406656,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2356.1999999996333,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 367,
+      "triangles": 406660,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2372.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 369,
+      "triangles": 406676,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2389.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 368,
+      "triangles": 406652,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2406.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 368,
+      "triangles": 406652,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2439.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 369,
+      "triangles": 406656,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2456.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 376,
+      "triangles": 406772,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2489.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 379,
+      "triangles": 406782,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2506.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 379,
+      "triangles": 406782,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2522.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 379,
+      "triangles": 406782,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2539.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 379,
+      "triangles": 406782,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2572.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 385,
+      "triangles": 406806,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2589.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 390,
+      "triangles": 406826,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2622.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 404,
+      "triangles": 407256,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2639.4999999996217,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 409,
+      "triangles": 407276,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2656.1999999996333,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 411,
+      "triangles": 407284,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2689.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 414,
+      "triangles": 407368,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2706.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2739.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2772.9999999996217,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2789.5999999996275,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2806.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2839.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2856.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2889.4999999996217,
+      "frameMs": 33.19999999998254,
+      "drawCalls": 421,
+      "triangles": 407396,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2906.1999999996333,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 420,
+      "triangles": 407346,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2922.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 420,
+      "triangles": 407346,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2939.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2956.1999999996333,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 2972.9999999996217,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3006.1999999996333,
+      "frameMs": 33.20000000001164,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3022.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3039.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3072.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3089.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3122.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3139.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 418,
+      "triangles": 407338,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3156.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 420,
+      "triangles": 407346,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3189.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 420,
+      "triangles": 407346,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3206.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 420,
+      "triangles": 407346,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3222.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 420,
+      "triangles": 407346,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3239.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 420,
+      "triangles": 407346,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3272.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 419,
+      "triangles": 407342,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3289.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3339.5999999996275,
+      "frameMs": 50,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3372.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3406.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3422.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3439.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3456.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3472.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 416,
+      "triangles": 407290,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3489.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3556.1999999996333,
+      "frameMs": 66.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3589.4999999996217,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3622.899999999616,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 3672.899999999616,
+      "frameMs": 50,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6772.799999999639,
+      "frameMs": 3099.9000000000233,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6806.5999999996275,
+      "frameMs": 33.79999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6856.299999999639,
+      "frameMs": 49.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6889.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6906.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6939.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6956.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6972.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 6989.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7039.5999999996275,
+      "frameMs": 50,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7056.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7072.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7089.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7106.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7122.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7156.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7172.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7206.299999999639,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7222.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7256.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7272.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7306.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7356.199999999633,
+      "frameMs": 49.89999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7389.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7406.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7439.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7456.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7489.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7506.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7522.999999999622,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7539.5999999996275,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7572.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7589.5999999996275,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7622.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7639.5999999996275,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7672.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7689.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7706.199999999633,
+      "frameMs": 16.5,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7739.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7756.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7789.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7822.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7856.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7872.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7906.199999999633,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7922.999999999622,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7939.5999999996275,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 7956.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8006.299999999639,
+      "frameMs": 50.10000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8022.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8056.299999999639,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8089.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8106.299999999639,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8139.5999999996275,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8156.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8189.5999999996275,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8222.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8239.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8256.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8289.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8306.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8339.599999999627,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8372.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8389.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8422.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8456.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 415,
+      "triangles": 407326,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8489.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8506.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8539.599999999627,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8556.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407330,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8589.599999999627,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8622.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8656.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8672.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8706.199999999633,
+      "frameMs": 33.20000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8722.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8756.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8772.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8806.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8822.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8856.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8889.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8906.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8922.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8939.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8956.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 8989.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9022.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9056.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9072.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 417,
+      "triangles": 407334,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9106.199999999633,
+      "frameMs": 33.20000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9122.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9139.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9172.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9189.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9206.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9239.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9256.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9272.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9289.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9306.29999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9339.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9356.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9372.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9406.199999999633,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9422.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9439.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9472.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9489.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9522.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9539.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9572.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9589.699999999633,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9606.29999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9639.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9656.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9689.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9706.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9739.599999999627,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9756.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9772.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9789.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9806.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9822.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9856.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9889.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9906.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 416,
+      "triangles": 407194,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9922.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 368,
+      "triangles": 406910,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9939.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 367,
+      "triangles": 406906,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9956.29999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 367,
+      "triangles": 406906,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 9972.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 366,
+      "triangles": 406856,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10006.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 366,
+      "triangles": 406856,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10022.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 365,
+      "triangles": 406852,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10056.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 363,
+      "triangles": 406588,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10072.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 363,
+      "triangles": 406588,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10089.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 360,
+      "triangles": 406432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10122.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10139.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10156.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10172.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10206.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10222.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10239.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10272.899999999616,
+      "frameMs": 33.19999999998254,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10306.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10322.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10356.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10372.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10389.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 359,
+      "triangles": 406388,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10406.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10439.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10456.199999999633,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10472.999999999622,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10489.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10506.29999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10539.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10556.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 358,
+      "triangles": 406386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10589.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10622.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10639.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10656.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10672.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10706.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10722.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10756.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10789.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10806.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10822.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10856.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10872.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10906.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10939.699999999633,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10956.199999999633,
+      "frameMs": 16.5,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10972.999999999622,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 10989.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11022.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11056.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11072.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11089.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11122.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11139.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11172.899999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11206.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11239.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11256.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11289.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11306.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11339.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11356.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11406.29999999964,
+      "frameMs": 50,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11422.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11456.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11472.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11506.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11522.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11556.199999999633,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11572.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11606.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11622.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11656.199999999633,
+      "frameMs": 33.20000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11672.899999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11689.699999999633,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11722.999999999622,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11739.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11772.999999999622,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11789.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11822.899999999616,
+      "frameMs": 33.19999999998254,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11839.699999999633,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11872.999999999622,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11889.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11906.29999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11922.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11956.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11972.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 11989.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12006.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12022.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12056.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12072.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12106.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 355,
+      "triangles": 406242,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12122.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 354,
+      "triangles": 406238,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12139.599999999627,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 354,
+      "triangles": 406238,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12156.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 353,
+      "triangles": 406234,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12172.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 352,
+      "triangles": 406230,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12206.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 352,
+      "triangles": 406230,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12222.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 352,
+      "triangles": 406230,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12239.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 352,
+      "triangles": 406230,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12272.999999999622,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 352,
+      "triangles": 406230,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12289.699999999633,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 352,
+      "triangles": 406230,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12306.29999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 351,
+      "triangles": 406226,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12339.599999999627,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 350,
+      "triangles": 406222,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12356.29999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 350,
+      "triangles": 406222,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12372.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 348,
+      "triangles": 406128,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12406.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 344,
+      "triangles": 406112,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12422.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 343,
+      "triangles": 406108,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12439.699999999633,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 343,
+      "triangles": 406108,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12472.999999999622,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 339,
+      "triangles": 406052,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12506.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 337,
+      "triangles": 406044,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12522.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 337,
+      "triangles": 406044,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12556.29999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 333,
+      "triangles": 406028,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12572.999999999622,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 330,
+      "triangles": 406016,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12606.29999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 326,
+      "triangles": 406001,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12622.899999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 323,
+      "triangles": 405989,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12672.899999999616,
+      "frameMs": 50,
+      "drawCalls": 311,
+      "triangles": 405805,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 12689.599999999627,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 308,
+      "triangles": 405793,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 15722.899999999616,
+      "frameMs": 3033.2999999999884,
+      "drawCalls": 297,
+      "triangles": 405678,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41451.49999999962,
+      "frameMs": 25728.600000000006,
+      "drawCalls": 289,
+      "triangles": 405554,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41468.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 288,
+      "triangles": 405550,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41506.399999999616,
+      "frameMs": 38.29999999998836,
+      "drawCalls": 284,
+      "triangles": 405494,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41539.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41556.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41573.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41589.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41623.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41639.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41689.79999999964,
+      "frameMs": 50,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41723.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41739.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 280,
+      "triangles": 405390,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41756.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 281,
+      "triangles": 405440,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41773.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 281,
+      "triangles": 405440,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41789.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 281,
+      "triangles": 405440,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41823.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 281,
+      "triangles": 405440,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41839.69999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 281,
+      "triangles": 405440,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41873.09999999963,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41889.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41923.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41939.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41973.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 41989.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42023.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42056.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42073.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42089.69999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42123.09999999963,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 278,
+      "triangles": 405428,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42139.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42173.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42189.69999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42223.19999999963,
+      "frameMs": 33.5,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42239.79999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42256.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 279,
+      "triangles": 405432,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42289.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42306.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42323.19999999963,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42356.49999999962,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42389.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42406.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42423.19999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42439.79999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 280,
+      "triangles": 405436,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42456.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 279,
+      "triangles": 405386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42473.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 279,
+      "triangles": 405386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42506.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 279,
+      "triangles": 405386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42556.49999999962,
+      "frameMs": 50,
+      "drawCalls": 279,
+      "triangles": 405386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42573.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 279,
+      "triangles": 405386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42606.399999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 279,
+      "triangles": 405386,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42623.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 335,
+      "triangles": 405708,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42656.399999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 339,
+      "triangles": 405770,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42673.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 339,
+      "triangles": 405770,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42689.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 339,
+      "triangles": 405770,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42739.69999999963,
+      "frameMs": 49.89999999999418,
+      "drawCalls": 341,
+      "triangles": 405850,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42756.49999999962,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 341,
+      "triangles": 405850,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42773.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 342,
+      "triangles": 405854,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42789.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 342,
+      "triangles": 405854,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42806.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 342,
+      "triangles": 405854,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42823.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 342,
+      "triangles": 405854,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42839.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 343,
+      "triangles": 405930,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42856.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 344,
+      "triangles": 405934,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42889.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 345,
+      "triangles": 405978,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42906.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 345,
+      "triangles": 405978,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42956.49999999962,
+      "frameMs": 50.10000000000582,
+      "drawCalls": 347,
+      "triangles": 406026,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 42973.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 347,
+      "triangles": 406026,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43006.399999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 349,
+      "triangles": 406146,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43039.69999999963,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 351,
+      "triangles": 406154,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43056.399999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43073.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43106.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43123.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43139.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43173.19999999963,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43189.79999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43206.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43223.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43239.69999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43256.49999999962,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 353,
+      "triangles": 406208,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43289.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 355,
+      "triangles": 406262,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43306.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43339.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43356.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43373.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43406.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43423.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43439.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43456.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43473.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43489.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43523.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43539.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43573.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43589.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43606.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43623.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43656.399999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43673.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43689.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43723.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43739.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43756.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43773.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43789.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43823.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43839.69999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43873.09999999963,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43889.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43906.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43939.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43956.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 43989.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44006.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44039.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44056.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44089.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44106.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44123.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44139.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44173.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44189.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44206.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44239.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44256.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44273.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44306.399999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44323.19999999963,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44356.49999999962,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44373.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44389.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44406.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44423.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44456.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44489.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44506.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44539.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44556.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44573.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44589.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44639.79999999964,
+      "frameMs": 50,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44656.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44673.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44689.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44723.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44739.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44756.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44789.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44806.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44823.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44856.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44873.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44889.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44906.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44923.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44956.399999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44973.19999999963,
+      "frameMs": 16.800000000017462,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 44989.79999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 357,
+      "triangles": 406270,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45023.19999999963,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 358,
+      "triangles": 406294,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45039.69999999963,
+      "frameMs": 16.5,
+      "drawCalls": 358,
+      "triangles": 406294,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45056.399999999616,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 359,
+      "triangles": 406434,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45089.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 361,
+      "triangles": 406482,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45123.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 363,
+      "triangles": 406488,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45139.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 363,
+      "triangles": 406488,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45173.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 363,
+      "triangles": 406488,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45206.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 364,
+      "triangles": 406492,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45223.19999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 365,
+      "triangles": 406496,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45273.09999999963,
+      "frameMs": 49.89999999999418,
+      "drawCalls": 367,
+      "triangles": 406512,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45289.69999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 367,
+      "triangles": 406512,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45306.49999999962,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 367,
+      "triangles": 406512,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45323.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 368,
+      "triangles": 406516,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45389.69999999963,
+      "frameMs": 66.60000000000582,
+      "drawCalls": 378,
+      "triangles": 406642,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 45406.49999999962,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 378,
+      "triangles": 406642,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46506.399999999616,
+      "frameMs": 1099.8999999999942,
+      "drawCalls": 384,
+      "triangles": 406752,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46522.99999999962,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 389,
+      "triangles": 406772,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46556.399999999616,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 395,
+      "triangles": 407012,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46589.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 407,
+      "triangles": 407132,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46606.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 411,
+      "triangles": 407220,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46623.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 411,
+      "triangles": 407220,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46639.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 413,
+      "triangles": 407228,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46656.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 420,
+      "triangles": 407256,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46673.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 420,
+      "triangles": 407256,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46689.899999999616,
+      "frameMs": 16.79999999998836,
+      "drawCalls": 420,
+      "triangles": 407256,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46739.79999999964,
+      "frameMs": 49.90000000002328,
+      "drawCalls": 429,
+      "triangles": 407292,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46773.09999999963,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 431,
+      "triangles": 407340,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46789.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 431,
+      "triangles": 407340,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46806.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 435,
+      "triangles": 407402,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46839.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 435,
+      "triangles": 407402,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46856.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46873.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 435,
+      "triangles": 407356,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46889.79999999964,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 435,
+      "triangles": 407356,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46906.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 435,
+      "triangles": 407356,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46939.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 435,
+      "triangles": 407356,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46956.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 46989.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47006.399999999616,
+      "frameMs": 16.599999999976717,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47039.79999999964,
+      "frameMs": 33.40000000002328,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47056.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47073.19999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47106.49999999962,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47123.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47156.399999999616,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47173.09999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47206.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47223.19999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47256.49999999962,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47273.09999999963,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47306.49999999962,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47339.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47356.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47389.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47406.49999999962,
+      "frameMs": 16.699999999982538,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47423.19999999963,
+      "frameMs": 16.70000000001164,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47439.79999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47473.19999999963,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47489.79999999964,
+      "frameMs": 16.60000000000582,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47539.79999999964,
+      "frameMs": 50,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47573.19999999963,
+      "frameMs": 33.39999999999418,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47606.49999999962,
+      "frameMs": 33.29999999998836,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 47639.79999999964,
+      "frameMs": 33.30000000001746,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    },
+    {
+      "elapsedMs": 50722.99999999962,
+      "frameMs": 3083.1999999999825,
+      "drawCalls": 436,
+      "triangles": 407406,
+      "geometries": 456,
+      "textures": 15
+    }
+  ],
+  "notes": [
+    "Renderer memory values are Three.js geometry and texture counts, not GPU bytes.",
+    "JavaScript heap values are browser-specific and are null where performance.memory is unavailable.",
+    "Record the device model and browser version separately if the browser does not expose them here."
+  ]
+}

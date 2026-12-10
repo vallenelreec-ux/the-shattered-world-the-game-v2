@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ar">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%}[hidden]{display:none!important}</style>
+<title>غوبلين المستنقع</title>
+<style>
+/* layout: full-height stage, title on top, view buttons below */
+:root{--bg:#eef1ee;--fg:#1f2b22;--panel:#ffffff;--accent:#4f6b47;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 0;text-align:center}
+h1{font-size:1.25rem;margin:0}
+p{margin:2px 0 0;font-size:.85rem;opacity:.75}
+#stage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+canvas{display:block;position:absolute;inset:0}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 12px 12px}
+nav button{padding:6px 12px}
+button{font:inherit;border:1px solid var(--accent);background:var(--panel);color:var(--fg);border-radius:8px;padding:7px 18px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap">
+<header dir="rtl"><h1>غوبلين المستنقع</h1><p id="msg">اسحب بإصبعك لتدويره. كل شيء مبني بالكود.</p></header>
+<div id="stage"></div>
+<nav dir="rtl">
+<button data-a="0">أمام</button><button data-a="-1.5708">جانب</button><button data-a="3.1416">خلف</button>
+<button id="walk" aria-pressed="false">مشي</button><button data-k="smash">هجوم: ضربة ساحقة</button><button data-k="sweep">هجوم: دورة كاسحة</button><button id="spin" aria-pressed="false">دوران</button>
+</nav>
+<script src="../lib/three.min.js"></script>
+<script>
+function createGoblin(){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={skin:0x6f9a3a,shade:0x4f7430,belly:0x9bb457,ear:0xc07a62,eye:0xffd23a,black:0x17150f,tooth:0xe9e0bd,
+    cloth:0x7a4e32,cloth2:0x5c3a28,rope:0xb9975f,wood:0x7b5231,wood2:0x593a22,iron:0x8d9298,bone:0xd9cfae};
+  const vmat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,side:THREE.DoubleSide});
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  function mesh(tris,colors,parent){
+    const pos=[],col=[];
+    tris.forEach((t,i)=>{const c=new THREE.Color(colors[i]).multiplyScalar(.93+rnd()*.14);t.forEach(v=>{pos.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)})});
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,vmat);m.castShadow=true;parent.add(m);return m;
+  }
+  // skin: points [x,y,z,rx,ry] along a path; paint(heightInRing, ringIndex) picks the colour
+  function skin(path,paint,parent,n=12,jit=.045){
+    const P=path.map(p=>V(p[0],p[1],p[2]));
+    const R=path.map((p,k)=>{
+      const t=P[Math.min(k+1,P.length-1)].clone().sub(P[Math.max(k-1,0)]).normalize();
+      let side=V(1,0,0);side.addScaledVector(t,-side.dot(t)).normalize();
+      let up=new THREE.Vector3().crossVectors(t,side);if(Math.abs(t.y)>.7?up.z<0:up.y<0)up.negate();
+      return Array.from({length:n},(_,i)=>{const a=(i+(k%2)*.5)/n*Math.PI*2,j=1+(rnd()-.5)*jit*2;
+        return {v:P[k].clone().addScaledVector(side,Math.sin(a)*p[3]*j).addScaledVector(up,Math.cos(a)*p[4]*j),h:Math.cos(a)}});
+    });
+    const T=[],Cl=[],push=(a,b,c,k)=>{T.push([a.v,b.v,c.v]);Cl.push(paint((a.h+b.h+c.h)/3,k))};
+    for(let k=0;k<R.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n;push(R[k][i],R[k][j],R[k+1][i],k);push(R[k][j],R[k+1][j],R[k+1][i],k)}
+    for(const k of [0,R.length-1])for(let i=1;i<n-1;i++)push(R[k][0],R[k][i],R[k][i+1],k);
+    mesh(T,Cl,parent);
+  }
+  const spike=(base,tip,w,c,parent)=>{
+    const d=tip.clone().sub(base).normalize(),a=new THREE.Vector3().crossVectors(d,V(.3,.2,1)).normalize().multiplyScalar(w),b=new THREE.Vector3().crossVectors(d,a);
+    const q=[base.clone().add(a),base.clone().add(b),base.clone().sub(a),base.clone().sub(b)];
+    mesh(q.map((p,i)=>[p,q[(i+1)%4],tip]),[c,c,c,c],parent);
+  };
+  const group=(parent,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g};
+
+  // tube: like skin, with extra smoothed rings for a higher polygon count
+  function tube(pts,paint,parent,n=16,jit=.025,sub=3){
+    const out=[];
+    for(let k=0;k<pts.length-1;k++)for(let s=0;s<sub;s++){
+      const u=s/sub,p0=pts[Math.max(k-1,0)],p1=pts[k],p2=pts[k+1],p3=pts[Math.min(k+2,pts.length-1)];
+      out.push(p1.map((v,i)=>{const r=.5*(2*v+(p2[i]-p0[i])*u+(2*p0[i]-5*v+4*p2[i]-p3[i])*u*u+(3*v-p0[i]-3*p2[i]+p3[i])*u*u*u);return i>2?Math.max(.01,r):r}));
+    }
+    out.push(pts[pts.length-1]);skin(out,paint,parent,n,jit);
+  }
+  const green=h=>h<-.5?C.shade:C.skin, flat=c=>()=>c;
+  const ball=(x,y,z,r,c,parent,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.8}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m};
+
+  const root=new THREE.Group(),body=group(root,0,0,0),hips=group(body,0,2.1,0);
+  // torso with pot belly and hunched back
+  const torso=group(hips,0,0,0);
+  tube([[0,-.15,0,.55,.45],[0,.35,.08,.72,.66],[0,.85,.02,.66,.55],[0,1.45,-.02,.88,.58],[0,1.9,.02,.8,.45],[0,2.15,.1,.3,.26]],
+    (h,k)=>k<9&&h>.45?C.skin:C.skin,torso,20);
+  ball(0,.62,.34,.52,C.belly,torso,1.05,1,.72);
+  // loincloth, rope belt, strap
+  tube([[0,-.4,0,.76,.66],[0,0,.03,.7,.66],[0,.22,.05,.72,.68]],(h,k)=>k%2?C.cloth:C.cloth2,torso,18,.07,2);
+  tube([[0,.17,.05,.76,.73],[0,.33,.06,.77,.74]],flat(C.rope),torso,18,.02,2);
+  for(const z of [.72,-.68])for(let i=-2;i<=2;i++)spike(V(i*.2,.05,z*(1-Math.abs(i)*.09)),V(i*.23,-.72+Math.abs(i%2)*.2,z*(1.02-Math.abs(i)*.09)),.15,i%2?C.cloth2:C.cloth,torso);
+  tube([[-.72,1.8,.22,.07,.07],[-.25,1.42,.6,.07,.07],[.25,.9,.66,.07,.07],[.62,.4,.5,.07,.07]],flat(C.cloth2),torso,6,0,3);
+  for(const [x,y,z] of [[-.3,1.42,.68],[.05,1.1,.7],[.35,.75,.72]])spike(V(x,y,z-.05),V(x+.03,y-.25,z+.07),.065,C.bone,torso);
+  // head
+  const head=group(torso,0,2.1,.2);
+  tube([[0,-.05,0,.25,.25],[0,.2,.1,.52,.42],[0,.55,.12,.74,.66],[0,.95,.08,.76,.68],[0,1.3,0,.58,.55],[0,1.5,-.04,.18,.2]],green,head,20);
+  tube([[0,.92,.55,.62,.14],[0,.94,.76,.42,.09]],flat(C.shade),head,14,.02,2);
+  tube([[0,.78,.68,.13,.14],[0,.64,.95,.12,.13],[0,.5,1.18,.15,.13],[0,.44,1.24,.06,.06]],green,head,12);
+  tube([[0,.24,.5,.52,.16],[0,.2,.74,.34,.11]],flat(C.black),head,14,0,2);
+  const jaw=group(head,0,.2,.2);
+  tube([[0,-.12,.1,.52,.17],[0,-.15,.45,.42,.15],[0,-.12,.68,.24,.1]],green,jaw,16);
+  for(const x of [-.34,-.2,-.07,.07,.2,.34]){
+    const fang=Math.abs(x)===.2;
+    spike(V(x,-.03,.74-Math.abs(x)*.5),V(x*1.05,fang?.25:.1,.8-Math.abs(x)*.5),fang?.07:.045,C.tooth,jaw);
+    spike(V(x*.8,.32,.76-Math.abs(x)*.4),V(x*.8,.18,.8-Math.abs(x)*.4),.04,C.tooth,head);
+  }
+  for(const s of [-1,1]){
+    ball(s*.29,.74,.7,.15,C.eye,head,1.15,.8,.6).material.emissive.set(0x6b4c00);
+    ball(s*.28,.74,.8,.055,C.black,head,.6,1.3,.6);
+    spike(V(s*.08,.87,.82),V(s*.62,1.14,.56),.1,C.black,head);
+    // long ears: outer skin, inner pink
+    const a=V(s*.68,1.02,0),b=V(s*.7,.48,0),m=V(s*1.35,.98,-.08),t=V(s*1.95,1.32,-.32),c=V(s*1.2,.6,-.04),back=V(s*1.1,.82,-.24);
+    mesh([[a,m,back],[m,t,back],[t,c,back],[c,b,back],[b,a,back]],[C.skin,C.skin,C.shade,C.shade,C.shade],head);
+    const f=V(s*1.12,.82,-.05);
+    mesh([[a,m,f],[m,t,f],[t,c,f],[c,b,f],[b,a,f]],[C.skin,C.ear,C.ear,C.ear,C.skin],head);
+  }
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.15,.035,6,14),new THREE.MeshStandardMaterial({color:0xd8a93c,metalness:.4,roughness:.4}));ring.position.set(1.28,.52,-.04);head.add(ring);
+  for(let i=0;i<7;i++)spike(V((i%2-.5)*.16,1.42-i*i*.012,.35-i*.15),V((i%3-1)*.2,1.95-i*.05,.2-i*.22),.09,C.black,head);
+  for(const [x,y,z] of [[.34,.42,.72],[-.5,.5,.6],[.12,1.22,.66]])ball(x,y,z,.05,C.shade,head);
+  // legs
+  const legs=[];
+  for(const s of [-1,1]){
+    const hip=group(hips,s*.4,-.1,0);
+    tube([[0,.15,0,.3,.3],[s*.08,-.35,.1,.29,.29],[s*.14,-.85,.18,.18,.19]],green,hip,14);
+    const knee=group(hip,s*.14,-.85,.18);
+    ball(0,0,0,.2,C.skin,knee);
+    tube([[0,0,0,.18,.19],[0,-.35,-.14,.22,.23],[0,-.9,-.17,.12,.13]],green,knee,14);
+    tube([[0,-.55,-.15,.2,.21],[0,-.75,-.17,.17,.18]],flat(C.cloth),knee,12,.04,2);
+    tube([[0,-.93,-.34,.17,.13],[0,-.97,.02,.27,.17],[0,-1.03,.38,.28,.11]],green,knee,14);
+    for(const t of [-.17,0,.17]){ball(t,-1.05,.42,.1,C.skin,knee);spike(V(t,-1.05,.48),V(t*1.2,-1.11,.68),.045,C.bone,knee)}
+    legs.push({hip,knee,s});
+  }
+  // arms
+  const arms=[];
+  for(const s of [-1,1]){
+    const sh=group(torso,s*.88,1.7,0);
+    ball(0,0,0,.3,C.skin,sh);
+    tube([[0,0,0,.26,.26],[s*.1,-.4,0,.23,.24],[s*.16,-.9,0,.15,.15]],green,sh,14);
+    const el=group(sh,s*.16,-.9,0);
+    ball(0,0,0,.17,C.skin,el);
+    tube([[0,0,0,.15,.15],[0,-.35,.02,.24,.23],[0,-.88,.04,.13,.13]],green,el,14);
+    tube([[0,-.5,.03,.24,.23],[0,-.84,.04,.17,.17]],(h,k)=>k%2?C.cloth:C.cloth2,el,12,.03,3);
+    const hand=group(el,0,-1.07,.05);
+    ball(0,0,0,.22,C.skin,hand,1,1.05,1);
+    for(let i=0;i<3;i++)ball(-s*.06,.1-i*.12,.18,.08,C.skin,hand,1.5,.8,1);
+    arms.push({sh,el,hand,s});
+  }
+  tube([[-1.02,1.82,0,.2,.12],[-.98,2.0,0,.5,.4],[-.9,2.04,0,.05,.05]],flat(C.cloth2),torso,12,.08,2);
+  spike(V(-1.02,2.0,0),V(-1.35,2.5,0),.12,C.bone,torso);
+  // spiked club in the right hand
+  const club=group(arms[0].hand,0,0,0);
+  tube([[0,-.5,0,.13,.13],[0,-.38,0,.09,.09],[0,.5,0,.11,.11],[0,1.05,.02,.2,.2],[0,1.6,0,.37,.37],[0,2.1,-.02,.32,.32],[0,2.32,0,.1,.1]],(h,k)=>k%3?C.wood:C.wood2,club,14,.07);
+  for(const y of [-.2,0,.2])tube([[0,y-.05,0,.13,.13],[0,y+.05,0,.13,.13]],flat(C.rope),club,10,0,1);
+  for(const y of [1.15,2.08])tube([[0,y-.07,0,y<2?.27:.35,y<2?.27:.35],[0,y+.07,0,y<2?.3:.33,y<2?.3:.33]],flat(C.iron),club,16,0,1);
+  for(let r=0;r<3;r++)for(let i=0;i<6;i++){
+    const an=(i+r*.5)/6*Math.PI*2,y=1.4+r*.27,d=V(Math.sin(an),0,Math.cos(an));
+    spike(V(0,y,0).addScaledVector(d,.3),V(0,y+.06,0).addScaledVector(d,.66),.09,C.iron,club);
+  }
+  spike(V(0,2.25,0),V(0,2.7,0),.11,C.iron,club);
+
+  let w=0,last=0,gait=0,atk=null;
+  const DUR={smash:1200,sweep:1300};
+  const ease=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
+  const pulse=(a,b,c,d,x)=>ease(a,b,x)*(1-ease(c,d,x));
+  const mix=(a,b,k)=>a+(b-a)*k;
+  root.userData.attack=type=>{if(!atk)atk={type,start:null}};
+  root.userData.update=(t,walking)=>{
+    const dt=Math.min(50,Math.max(0,t-last));last=t;
+    w+=((walking?1:0)-w)*.08;gait+=dt*.007;
+    const br=Math.sin(t*.0025);
+    let crouch=.22,lean=.14+br*.015,twist=0,turn=0,y=0,z=0,hx=-.08,jx=.08+br*.04;
+    // right (club) arm and left arm: shoulder x, shoulder z, elbow, club angle
+    let R=[-.25,-.28+br*.02,-.9,1.5],L=[.05-br*.03,.3,-.45];
+    R[0]+=Math.sin(gait)*.2*w;L[0]-=Math.sin(gait)*.5*w;
+    if(atk){
+      if(atk.start===null)atk.start=t;
+      const k=(t-atk.start)/DUR[atk.type];
+      if(k>=1)atk=null;
+      else if(atk.type==='smash'){
+        const up=pulse(0,.35,.45,.55,k),hit=pulse(.45,.55,.76,1,k);
+        R=[mix(mix(R[0],-2.9,up),-.95,hit),mix(R[1],-.2,up+hit),mix(mix(R[2],-.5,up),-.15,hit),mix(mix(R[3],2.5,up),3.0,hit)];
+        L=[mix(L[0],-1.3,up)+.9*hit,L[1]+.5*hit,L[2]];
+        lean+=-.4*up+.55*hit;crouch+=-.15*up+.45*hit;y+=.55*Math.sin(Math.PI*ease(.25,.55,k));
+        z+=.7*pulse(.3,.55,.8,1,k);jx+=.4*(up+hit);hx+=.25*up-.25*hit;
+      }else{
+        const wind=pulse(0,.25,.28,.4,k),out=pulse(.15,.32,.8,1,k),sp=ease(.3,.78,k);
+        turn=sp*Math.PI*2;twist=-.75*wind+.35*pulse(.65,.8,.85,1,k);
+        R=[mix(R[0],-.15,out),mix(R[1],-1.45,out),mix(R[2],-.05,out),mix(R[3],Math.PI,out)];
+        L=[L[0],mix(L[1],1.2,out),mix(L[2],-.2,out)];
+        crouch+=.3*out;y+=.2*Math.sin(Math.PI*sp);jx+=.45*out;
+      }
+    }
+    for(const l of legs){
+      const p=gait+(l.s<0?0:Math.PI);
+      l.hip.rotation.set(-crouch+Math.sin(p)*.5*w,0,0);
+      l.knee.rotation.x=crouch*1.9+Math.max(0,-Math.cos(p))*.8*w;
+    }
+    // lower the hips as the knees bend so the feet stay on the ground
+    const drop=.85*(1-Math.cos(crouch))+1.0*(1-Math.cos(crouch*.9));
+    hips.position.y=2.1-drop+br*.012+Math.abs(Math.sin(gait))*.1*w;
+    body.position.set(0,y,z);body.rotation.y=turn;
+    torso.rotation.set(lean+.08*w,twist+Math.sin(gait)*.12*w,0);head.rotation.set(hx-lean*.5,-twist*.5,br*.02);jaw.rotation.x=jx;
+    const [r,le]=[arms[0],arms[1]];
+    r.sh.rotation.set(R[0],0,R[1]);r.el.rotation.x=R[2];club.rotation.x=R[3];
+    le.sh.rotation.set(L[0],0,L[1]);le.el.rotation.x=L[2];
+  };
+  root.userData.update(0,false);
+  return root;
+}
+const stage=document.getElementById('stage');
+try{
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xdfeaff,0x6b5a48,.75));
+  const sun=new THREE.DirectionalLight(0xffe8c8,.85);sun.position.set(3,12,6);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;
+  Object.assign(sun.shadow.camera,{left:-6,right:6,top:9,bottom:-3});scene.add(sun);
+  const rim=new THREE.DirectionalLight(0x9fc4ff,.35);rim.position.set(-6,5,-5);scene.add(rim);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.2}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const hero=createGoblin();scene.add(hero);
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;
+    const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(4/t,5.0/(t*cam.aspect));
+    cam.position.set(0,2.7+d*.14,d);cam.lookAt(0,2.7,0);cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);resize();
+  let target=-.35,angle=-.35,spin=false,px=null;
+  const mode={walk:false};
+  const show=()=>Object.keys(mode).forEach(k=>document.getElementById(k).setAttribute('aria-pressed',mode[k]));
+  Object.keys(mode).forEach(k=>document.getElementById(k).onclick=()=>{const v=!mode[k];Object.keys(mode).forEach(j=>mode[j]=false);mode[k]=v;show()});
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{hero.userData.attack(b.dataset.k)});
+  const spinBtn=document.getElementById('spin');
+  const setSpin=v=>{spin=v;spinBtn.setAttribute('aria-pressed',v)};
+  spinBtn.onclick=()=>setSpin(!spin);
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{setSpin(false);const a=+b.dataset.a;target=a+Math.round((angle-a)/(Math.PI*2))*Math.PI*2});
+  stage.onpointerdown=e=>{px=e.clientX;setSpin(false);stage.setPointerCapture(e.pointerId)};
+  stage.onpointermove=e=>{if(px!==null){target+=(e.clientX-px)*.012;px=e.clientX}};
+  stage.onpointerup=stage.onpointercancel=()=>px=null;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setAnimationLoop(t=>{
+    if(spin)target+=.01;
+    angle+=(target-angle)*.15;hero.rotation.y=angle;
+    hero.userData.update(t,mode.walk);
+    renderer.render(scene,cam);
+  });
+}catch(e){document.getElementById('msg').textContent='تعذّر تشغيل الرسم ثلاثي الأبعاد. جرّب متصفحاً آخر.';console.error(e)}
+</script>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ar">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%}[hidden]{display:none!important}</style>
+<title>فارس القبور</title>
+<style>
+/* layout: full-height stage, title on top, view buttons below */
+:root{--bg:#eef1ee;--fg:#1f2b22;--panel:#ffffff;--accent:#4f6b47;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 0;text-align:center}
+h1{font-size:1.25rem;margin:0}
+p{margin:2px 0 0;font-size:.85rem;opacity:.75}
+#stage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+canvas{display:block;position:absolute;inset:0}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 12px 12px}
+nav button{padding:6px 12px}
+button{font:inherit;border:1px solid var(--accent);background:var(--panel);color:var(--fg);border-radius:8px;padding:7px 18px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap">
+<header dir="rtl"><h1>فارس القبور</h1><p id="msg">اسحب بإصبعك لتدويره. كل شيء مبني بالكود.</p></header>
+<div id="stage"></div>
+<nav dir="rtl">
+<button data-a="0">أمام</button><button data-a="-1.5708">جانب</button><button data-a="3.1416">خلف</button>
+<button id="walk" aria-pressed="false">مشي</button><button data-k="slash">هجوم: قطع</button><button data-k="thrust">هجوم: طعنة</button><button data-k="death">موت ونهوض</button><button id="spin" aria-pressed="false">دوران</button>
+</nav>
+<script src="../lib/three.min.js"></script>
+<script>
+function createSkeleton(){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={bone:0xd8ceb0,old:0xa99c7c,hole:0x14120f,glow:0x63f3d2,rag:0x4a3550,rag2:0x33253a,iron:0x5d646b,rust:0x8a4f2c,steel:0x9aa5a8,leather:0x4b3526};
+  const vmat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,side:THREE.DoubleSide});
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  function mesh(tris,colors,parent){
+    const pos=[],col=[];
+    tris.forEach((t,i)=>{const c=new THREE.Color(colors[i]).multiplyScalar(.93+rnd()*.14);t.forEach(v=>{pos.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)})});
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,vmat);m.castShadow=true;parent.add(m);return m;
+  }
+  // skin: points [x,y,z,rx,ry] along a path; paint(heightInRing, ringIndex) picks the colour
+  function skin(path,paint,parent,n=12,jit=.045){
+    const P=path.map(p=>V(p[0],p[1],p[2]));
+    const R=path.map((p,k)=>{
+      const t=P[Math.min(k+1,P.length-1)].clone().sub(P[Math.max(k-1,0)]).normalize();
+      let side=V(1,0,0);side.addScaledVector(t,-side.dot(t)).normalize();
+      let up=new THREE.Vector3().crossVectors(t,side);if(Math.abs(t.y)>.7?up.z<0:up.y<0)up.negate();
+      return Array.from({length:n},(_,i)=>{const a=(i+(k%2)*.5)/n*Math.PI*2,j=1+(rnd()-.5)*jit*2;
+        return {v:P[k].clone().addScaledVector(side,Math.sin(a)*p[3]*j).addScaledVector(up,Math.cos(a)*p[4]*j),h:Math.cos(a)}});
+    });
+    const T=[],Cl=[],push=(a,b,c,k)=>{T.push([a.v,b.v,c.v]);Cl.push(paint((a.h+b.h+c.h)/3,k))};
+    for(let k=0;k<R.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n;push(R[k][i],R[k][j],R[k+1][i],k);push(R[k][j],R[k+1][j],R[k+1][i],k)}
+    for(const k of [0,R.length-1])for(let i=1;i<n-1;i++)push(R[k][0],R[k][i],R[k][i+1],k);
+    mesh(T,Cl,parent);
+  }
+  const spike=(base,tip,w,c,parent)=>{
+    const d=tip.clone().sub(base).normalize(),a=new THREE.Vector3().crossVectors(d,V(.3,.2,1)).normalize().multiplyScalar(w),b=new THREE.Vector3().crossVectors(d,a);
+    const q=[base.clone().add(a),base.clone().add(b),base.clone().sub(a),base.clone().sub(b)];
+    mesh(q.map((p,i)=>[p,q[(i+1)%4],tip]),[c,c,c,c],parent);
+  };
+  const group=(parent,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g};
+
+  // tube: like skin, with extra smoothed rings for a higher polygon count
+  function tube(pts,paint,parent,n=16,jit=.025,sub=3){
+    const out=[];
+    for(let k=0;k<pts.length-1;k++)for(let s=0;s<sub;s++){
+      const u=s/sub,p0=pts[Math.max(k-1,0)],p1=pts[k],p2=pts[k+1],p3=pts[Math.min(k+2,pts.length-1)];
+      out.push(p1.map((v,i)=>{const r=.5*(2*v+(p2[i]-p0[i])*u+(2*p0[i]-5*v+4*p2[i]-p3[i])*u*u+(3*v-p0[i]-3*p2[i]+p3[i])*u*u*u);return i>2?Math.max(.01,r):r}));
+    }
+    out.push(pts[pts.length-1]);skin(out,paint,parent,n,jit);
+  }
+  const flat=c=>()=>c, boneP=h=>h<-.4?C.old:C.bone;
+  const std=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.8},o));
+  const put=(geo,m,parent,x=0,y=0,z=0)=>{const e=new THREE.Mesh(geo,m);e.position.set(x,y,z);e.castShadow=true;parent.add(e);return e};
+  const ball=(x,y,z,r,c,parent,sx=1,sy=1,sz=1)=>{const e=put(new THREE.IcosahedronGeometry(r,1),std(c),parent,x,y,z);e.scale.set(sx,sy,sz);return e};
+  const rod=(pts,c,parent,r)=>put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),14,r,6,false),std(c),parent);
+  // a long bone with knobbed ends
+  const longBone=(to,r,parent)=>{
+    const at=u=>to.map(v=>v*u);
+    tube([[...at(0),r*1.5,r*1.5],[...at(.14),r,r],[...at(.5),r*.78,r*.78],[...at(.86),r,r],[...at(1),r*1.5,r*1.5]],boneP,parent,9,.03,2);
+    for(const s of [-1,1]){ball(s*r,0,0,r*1.1,C.bone,parent);ball(to[0]+s*r,to[1],to[2],r*1.1,C.bone,parent)}
+  };
+  const root=new THREE.Group(),body=group(root,0,0,0),hips=group(body,0,2.55,0);
+  // pelvis and spine
+  for(const s of [-1,1]){
+    tube([[s*.08,0,0,.14,.18],[s*.4,.12,-.03,.1,.3],[s*.58,.22,0,.06,.16]],boneP,hips,10);
+    rod([[s*.55,.18,.05],[s*.32,-.18,.18],[0,-.12,.2]],C.old,hips,.075);
+  }
+  const torso=group(hips,0,0,0);
+  for(let i=0;i<11;i++){
+    const y=.12+i*.17,z=-.14-Math.sin(i/10*Math.PI)*.1;
+    put(new THREE.CylinderGeometry(.13,.14,.12,8),std(C.bone),torso,0,y,z);
+    spike(V(0,y,z-.1),V(0,y-.08,z-.28),.05,C.old,torso);
+  }
+  // rib cage
+  [[.8,.5],[1.0,.62],[1.2,.7],[1.4,.72],[1.6,.66]].forEach(([y,w],i)=>{
+    for(const s of [-1,1]){
+      const broken=s>0&&i===1,end=broken?[[s*w,y-.09,.2]]:[[s*w,y-.09,.2],[s*w*.62,y-.16,.45],[s*.1,y-.1,.5]];
+      rod([[s*.08,y+.06,-.24],[s*w*.7,y+.04,-.25],[s*w,y-.02,-.02],...end],C.bone,torso,.052);
+    }
+  });
+  tube([[0,.65,.5,.09,.05],[0,1.2,.52,.1,.06],[0,1.65,.46,.15,.07]],boneP,torso,8);
+  ball(0,1.2,.05,.17,C.glow,torso).material=new THREE.MeshBasicMaterial({color:C.glow});
+  for(const s of [-1,1])rod([[0,1.78,.36],[s*.45,1.86,.25],[s*.85,1.82,0]],C.bone,torso,.07);
+  // belt, torn tabard and cape
+  tube([[0,.08,0,.58,.34],[0,.26,0,.54,.32]],flat(C.leather),torso,16,.02,1);
+  ball(0,.17,.35,.14,C.iron,torso,1,1,.5);
+  const strip=(x,z,y,len,wid,c,parent,dz=0)=>{
+    const p=[V(x-wid,y,z),V(x+wid,y,z),V(x+wid*.9,y-len*.65,z+dz*.65),V(x+wid*.35,y-len*.8,z+dz*.8),V(x-wid*.1,y-len,z+dz),V(x-wid*.9,y-len*.55,z+dz*.55)];
+    mesh([[p[0],p[1],p[2]],[p[0],p[2],p[3]],[p[0],p[3],p[5]],[p[5],p[3],p[4]]],[c,c,c,c],parent);
+  };
+  strip(0,.43,.1,1.35,.3,C.rag,torso,.08);
+  for(let i=-2;i<=2;i++)strip(i*.3,-.46-(2-Math.abs(i))*.03,1.8,2.5-Math.abs(i%2)*.55,.17,i%2?C.rag2:C.rag,torso,-.4);
+  // skull
+  const head=group(torso,0,2.0,-.05);
+  for(let i=0;i<2;i++)put(new THREE.CylinderGeometry(.11,.12,.1,8),std(C.bone),head,0,i*.14-.05,0);
+  tube([[0,.36,.14,.24,.14],[0,.54,.08,.45,.38],[0,.82,0,.54,.5],[0,1.08,-.03,.46,.44],[0,1.24,-.05,.14,.14]],boneP,head,18,.02);
+  tube([[0,.24,.38,.28,.1],[0,.44,.4,.34,.12]],boneP,head,12,.02,2);
+  for(const s of [-1,1]){
+    ball(s*.2,.67,.44,.16,C.hole,head,1.1,1,.5);
+    put(new THREE.OctahedronGeometry(.065),new THREE.MeshBasicMaterial({color:C.glow}),head,s*.2,.66,.54);
+    rod([[s*.04,.8,.52],[s*.22,.87,.53],[s*.42,.76,.4]],C.old,head,.055);
+    ball(s*.37,.47,.32,.1,C.bone,head);
+  }
+  spike(V(0,.43,.55),V(0,.6,.5),.07,C.hole,head);
+  rod([[.1,1.18,.18],[.2,1.04,.4],[.13,.96,.47],[.25,.88,.5]],C.hole,head,.012);
+  const jaw=group(head,0,.3,0);
+  rod([[-.38,.12,0],[-.3,-.1,.26],[0,-.16,.46],[.3,-.1,.26],[.38,.12,0]],C.bone,jaw,.075);
+  for(let i=-3;i<=3;i++){
+    const x=i*.075,z=.49-i*i*.009;
+    if(i!==2)put(new THREE.BoxGeometry(.055,.11,.05),std(C.bone),head,x,.2,z);
+    put(new THREE.BoxGeometry(.055,.09,.05),std(C.old),jaw,x,-.07,z-.04);
+  }
+  // legs
+  const legs=[];
+  for(const s of [-1,1]){
+    const hip=group(hips,s*.36,0,0);longBone([s*.07,-1.15,.04],.11,hip);
+    const knee=group(hip,s*.07,-1.15,.04);ball(0,0,.12,.1,C.bone,knee);longBone([0,-1.18,-.06],.095,knee);
+    rod([[s*.12,-.1,0],[s*.13,-.6,-.04],[s*.06,-1.12,-.07]],C.old,knee,.035);
+    for(const t of [-.13,0,.13])rod([[t*.3,-1.2,-.1],[t,-1.28,.16],[t*1.5,-1.34,.44]],C.bone,knee,.048);
+    legs.push({hip,knee,s});
+  }
+  // arms
+  const arms=[];
+  for(const s of [-1,1]){
+    const sh=group(torso,s*.9,1.78,0);longBone([s*.08,-.95,0],.09,sh);
+    const el=group(sh,s*.08,-.95,0);longBone([0,-.9,.02],.065,el);
+    rod([[s*.1,-.05,0],[s*.12,-.45,.03],[s*.05,-.86,.03]],C.old,el,.04);
+    const hand=group(el,0,-1.03,.03);ball(0,0,0,.11,C.bone,hand);
+    for(let i=0;i<4;i++){const y=.12-i*.09;rod([[-s*.05,y,0],[-s*.02,y,.17],[s*.14,y-.02,.13],[s*.15,y-.03,.02]],C.bone,hand,.033)}
+    arms.push({sh,el,hand,s});
+  }
+  // one rusted pauldron
+  [[0,.46],[-.17,.4]].forEach(([dy,r])=>{const p=put(new THREE.SphereGeometry(r,10,4,0,Math.PI*2,0,Math.PI/2),std(dy?C.rust:C.iron,{side:THREE.DoubleSide,metalness:.3}),arms[0].sh,-.08,dy+.02,0);p.rotation.z=.35});
+  spike(V(-.2,.42,0),V(-.5,.85,0),.1,C.iron,arms[0].sh);
+  // cracked, notched sword
+  const sword=group(arms[0].hand,0,0,0),blade=group(sword,0,0,0);blade.rotation.y=1.0;
+  const sh2=new THREE.Shape();
+  [[-.19,.42],[-.21,1.15],[-.09,1.27],[-.2,1.36],[-.19,2.05],[-.15,2.5],[-.03,2.62],[-.01,2.5],[.07,2.88],[.17,2.5],[.19,2.15],[.06,2.02],[.19,1.9],[.2,1.3],[.12,1.2],[.2,1.12],[.19,.42]]
+    .forEach(([x,y],i)=>i?sh2.lineTo(x,y):sh2.moveTo(x,y));
+  put(new THREE.ExtrudeGeometry(sh2,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.025,bevelSegments:1}),std(C.steel,{metalness:.35,roughness:.5}),blade,0,0,-.025);
+  for(const z of [-.056,.056]){
+    rod([[-.2,1.27,z],[-.05,1.45,z],[-.09,1.62,z],[.05,1.8,z],[.01,1.98,z],[.08,2.02,z]],C.hole,blade,.014);
+    rod([[-.05,1.45,z],[.08,1.52,z],[.1,1.63,z]],C.hole,blade,.01);
+    for(const [x,y,r] of [[.1,.7,.1],[-.08,.95,.07],[-.07,2.2,.09],[.1,2.38,.05]])ball(x,y,z*.8,r,C.rust,blade,1,1.5,.12);
+  }
+  tube([[0,-.36,0,.07,.07],[0,.36,0,.07,.07]],(h,k)=>C.leather,sword,8,.05,3);
+  ball(0,-.46,0,.13,C.iron,sword);
+  rod([[0,.5,-.55],[0,.38,-.25],[0,.38,.25],[0,.5,.55]],C.iron,sword,.075);
+
+  const parts=[];root.traverse(o=>{if(!o.isMesh)return;o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;
+    parts.push({o,p:o.position.clone(),to:null,cloth:o.parent===torso&&o.material.vertexColors&&bb.max.y-bb.min.y>.9})});
+  let w=0,last=0,gait=0,atk=null;
+  const DUR={slash:1000,thrust:950,death:3200};
+  const ease=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
+  const pulse=(a,b,c,d,x)=>ease(a,b,x)*(1-ease(c,d,x));
+  const mix=(a,b,k)=>a+(b-a)*k;
+  root.userData.attack=type=>{if(!atk)atk={type,start:null}};
+  root.userData.update=(t,walking)=>{
+    const dt=Math.min(50,Math.max(0,t-last));last=t;
+    w+=((walking?1:0)-w)*.08;gait+=dt*.0055;
+    const br=Math.sin(t*.002);
+    let crouch=.12,lean=.07+br*.02,twist=0,y=0,z=0,hx=.04,jx=.05+Math.max(0,Math.sin(t*.013))*.06*Math.max(0,Math.sin(t*.0011)),fall=0,k=0;
+    // shoulder x, shoulder z, elbow, sword angle
+    let R=[-.25,-.22,-.7,2.1],L=[.05,.2+br*.02,-.3];
+    R[0]+=Math.sin(gait)*.2*w;L[0]-=Math.sin(gait)*.45*w;
+    const to=(A,B,f)=>A.map((v,i)=>mix(v,B[i],f));
+    if(atk){
+      if(atk.start===null)atk.start=t;
+      k=(t-atk.start)/DUR[atk.type];
+      if(k>=1){atk=null;parts.forEach(m=>{if(m.cloth)m.o.scale.y=1;m.o.position.copy(m.p);m.o.rotation.x-=m.spin||0;m.spin=0;m.to=null})}
+      else if(atk.type==='slash'){
+        const up=pulse(0,.32,.42,.55,k),cut=pulse(.42,.55,.74,1,k);
+        R=to(to(R,[-2.7,-.7,-.5,2.3],up),[-.8,.55,-.15,3.0],cut);
+        twist=-.7*up+.7*cut;lean+=-.15*up+.35*cut;crouch+=.25*cut;z+=.55*cut;jx+=.4*(up+cut);L[1]+=.7*cut;
+      }else if(atk.type==='thrust'){
+        const back=pulse(0,.3,.4,.52,k),stab=pulse(.4,.52,.72,1,k);
+        R=to(to(R,[.7,-.25,-1.9,2.8],back),[-1.5,.05,-.05,3.15],stab);
+        twist=-.55*back+.45*stab;lean+=.4*stab;crouch+=.2*back+.3*stab;z+=-.3*back+1.0*stab;jx+=.45*stab;L=to(L,[-1.0,.5,-.6],back);
+      }else{
+        fall=ease(0,.25,k)*(1-ease(.6,.95,k));
+      }
+    }
+    legs.forEach(l=>{
+      const p=gait+(l.s<0?0:Math.PI),lunge=z>.1?z*.25*l.s:0;
+      l.hip.rotation.x=-crouch+Math.sin(p)*.5*w+lunge;
+      l.knee.rotation.x=crouch*1.9+Math.max(0,-Math.cos(p))*.8*w;
+    });
+    hips.position.y=2.55-1.15*(1-Math.cos(crouch))-1.18*(1-Math.cos(crouch*.9))+Math.abs(Math.sin(gait))*.08*w;
+    body.position.set(0,y,z);
+    torso.rotation.set(lean+.05*w,twist+Math.sin(gait)*.1*w,Math.sin(gait)*.04*w);
+    head.rotation.set(hx-lean*.5,-twist*.6,br*.07);jaw.rotation.x=jx+fall*.3;
+    const [r,l]=arms;
+    r.sh.rotation.set(R[0],0,R[1]);r.el.rotation.x=R[2];sword.rotation.x=R[3];
+    l.sh.rotation.set(L[0],0,L[1]);l.el.rotation.x=L[2];
+    // death: every piece drops into a bone pile, then flies back
+    if(atk&&atk.type==='death'){
+      root.updateMatrixWorld(true);
+      parts.forEach((m,i)=>{
+        if(!m.to){const a=i*2.4,d=.15+(i%13)*.1;m.to=V(Math.sin(a)*d,.08+(i%5)*.07,Math.cos(a)*d)}
+        m.o.position.copy(m.p);
+        const f=Math.min(1,fall*(1+(i%7)*.08));
+        if(m.cloth)m.o.scale.y=1-.96*f;
+        m.o.updateMatrix();
+        const g=m.o.geometry;if(!g.boundingBox)g.computeBoundingBox();
+        const centre=g.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.o.matrix);
+        const target=m.o.parent.worldToLocal(root.localToWorld(m.to.clone()));
+        m.o.position.addScaledVector(target.sub(centre),f*f);
+      });
+    }
+  };
+  root.userData.update(0,false);
+  return root;
+}
+const stage=document.getElementById('stage');
+try{
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xdfeaff,0x6b5a48,.75));
+  const sun=new THREE.DirectionalLight(0xffe8c8,.85);sun.position.set(3,12,6);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;
+  Object.assign(sun.shadow.camera,{left:-6,right:6,top:9,bottom:-3});scene.add(sun);
+  const rim=new THREE.DirectionalLight(0x9fc4ff,.35);rim.position.set(-6,5,-5);scene.add(rim);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.2}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const hero=createSkeleton();scene.add(hero);
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;
+    const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(4/t,4.5/(t*cam.aspect));
+    cam.position.set(0,2.7+d*.14,d);cam.lookAt(0,2.7,0);cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);resize();
+  let target=-.35,angle=-.35,spin=false,px=null;
+  const mode={walk:false};
+  const show=()=>Object.keys(mode).forEach(k=>document.getElementById(k).setAttribute('aria-pressed',mode[k]));
+  Object.keys(mode).forEach(k=>document.getElementById(k).onclick=()=>{const v=!mode[k];Object.keys(mode).forEach(j=>mode[j]=false);mode[k]=v;show()});
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{hero.userData.attack(b.dataset.k)});
+  const spinBtn=document.getElementById('spin');
+  const setSpin=v=>{spin=v;spinBtn.setAttribute('aria-pressed',v)};
+  spinBtn.onclick=()=>setSpin(!spin);
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{setSpin(false);const a=+b.dataset.a;target=a+Math.round((angle-a)/(Math.PI*2))*Math.PI*2});
+  stage.onpointerdown=e=>{px=e.clientX;setSpin(false);stage.setPointerCapture(e.pointerId)};
+  stage.onpointermove=e=>{if(px!==null){target+=(e.clientX-px)*.012;px=e.clientX}};
+  stage.onpointerup=stage.onpointercancel=()=>px=null;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setAnimationLoop(t=>{
+    if(spin)target+=.01;
+    angle+=(target-angle)*.15;hero.rotation.y=angle;
+    hero.userData.update(t,mode.walk);
+    renderer.render(scene,cam);
+  });
+}catch(e){document.getElementById('msg').textContent='تعذّر تشغيل الرسم ثلاثي الأبعاد. جرّب متصفحاً آخر.';console.error(e)}
+</script>

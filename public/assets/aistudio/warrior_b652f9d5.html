@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ar">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%}[hidden]{display:none!important}</style>
+<title>حارس الفجر</title>
+<style>
+/* layout: full-height stage, title on top, view buttons below */
+:root{--bg:#eef1ee;--fg:#1f2b22;--panel:#ffffff;--accent:#4f6b47;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--fg:#e8eee6;--panel:#222b25;--accent:#9dba85;--on:#10160f;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 0;text-align:center}
+h1{font-size:1.25rem;margin:0}
+p{margin:2px 0 0;font-size:.85rem;opacity:.75}
+#stage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+canvas{display:block;position:absolute;inset:0}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 12px 12px}
+nav button{padding:6px 12px}
+button{font:inherit;border:1px solid var(--accent);background:var(--panel);color:var(--fg);border-radius:8px;padding:7px 18px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+#fury{height:10px;margin:6px auto 0;width:min(280px,80%);border:1px solid var(--accent);border-radius:6px;overflow:hidden;direction:rtl}
+#fury i{display:block;height:100%;width:0;background:#e8891c;transition:width .25s}
+button:disabled{opacity:.4;cursor:default}
+:root,:root[data-theme="light"],:root:not([data-theme="light"]){--bg:#121620;--fg:#eaeef6;--panel:#1d2331;--accent:#d6a43c;--on:#161006;color-scheme:dark}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap">
+<header dir="rtl"><h1>حارس الفجر</h1><p id="msg">كل مهارة تملأ شريط الغضب. عند امتلائه تُفتح القاضية.</p><div id="fury" role="meter" aria-label="الغضب"><i></i></div></header>
+<div id="stage"></div>
+<nav dir="rtl">
+<button data-k="slash">Slash</button><button data-k="whirl">الدوران</button><button data-k="ultimate" id="ult" disabled>Ultimate</button><button id="walk" aria-pressed="false">مشي</button>
+<button data-a="0">أمام</button><button data-a="-1.5708">جانب</button><button data-a="3.1416">خلف</button><button id="spin" aria-pressed="false">دوران العرض</button>
+</nav>
+<script src="../lib/three.min.js"></script>
+<script>
+function createWarrior(){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={steel:0x8fa0b3,dark:0x4a5668,gold:0xd6a43c,red:0xa8262c,red2:0x761a22,leather:0x5a3b27,skin:0xd99a6c,hair:0x3a2418,hole:0x121014,blade:0xcdd8e4,bone:0,old:0};
+  const vmat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,side:THREE.DoubleSide});
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  function mesh(tris,colors,parent){
+    const pos=[],col=[];
+    tris.forEach((t,i)=>{const c=new THREE.Color(colors[i]).multiplyScalar(.93+rnd()*.14);t.forEach(v=>{pos.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)})});
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,vmat);m.castShadow=true;parent.add(m);return m;
+  }
+  // skin: points [x,y,z,rx,ry] along a path; paint(heightInRing, ringIndex) picks the colour
+  function skin(path,paint,parent,n=12,jit=.045){
+    const P=path.map(p=>V(p[0],p[1],p[2]));
+    const R=path.map((p,k)=>{
+      const t=P[Math.min(k+1,P.length-1)].clone().sub(P[Math.max(k-1,0)]).normalize();
+      let side=V(1,0,0);side.addScaledVector(t,-side.dot(t)).normalize();
+      let up=new THREE.Vector3().crossVectors(t,side);if(Math.abs(t.y)>.7?up.z<0:up.y<0)up.negate();
+      return Array.from({length:n},(_,i)=>{const a=(i+(k%2)*.5)/n*Math.PI*2,j=1+(rnd()-.5)*jit*2;
+        return {v:P[k].clone().addScaledVector(side,Math.sin(a)*p[3]*j).addScaledVector(up,Math.cos(a)*p[4]*j),h:Math.cos(a)}});
+    });
+    const T=[],Cl=[],push=(a,b,c,k)=>{T.push([a.v,b.v,c.v]);Cl.push(paint((a.h+b.h+c.h)/3,k))};
+    for(let k=0;k<R.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n;push(R[k][i],R[k][j],R[k+1][i],k);push(R[k][j],R[k+1][j],R[k+1][i],k)}
+    for(const k of [0,R.length-1])for(let i=1;i<n-1;i++)push(R[k][0],R[k][i],R[k][i+1],k);
+    mesh(T,Cl,parent);
+  }
+  const spike=(base,tip,w,c,parent)=>{
+    const d=tip.clone().sub(base).normalize(),a=new THREE.Vector3().crossVectors(d,V(.3,.2,1)).normalize().multiplyScalar(w),b=new THREE.Vector3().crossVectors(d,a);
+    const q=[base.clone().add(a),base.clone().add(b),base.clone().sub(a),base.clone().sub(b)];
+    mesh(q.map((p,i)=>[p,q[(i+1)%4],tip]),[c,c,c,c],parent);
+  };
+  const group=(parent,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g};
+
+  // tube: like skin, with extra smoothed rings for a higher polygon count
+  function tube(pts,paint,parent,n=16,jit=.025,sub=3){
+    const out=[];
+    for(let k=0;k<pts.length-1;k++)for(let s=0;s<sub;s++){
+      const u=s/sub,p0=pts[Math.max(k-1,0)],p1=pts[k],p2=pts[k+1],p3=pts[Math.min(k+2,pts.length-1)];
+      out.push(p1.map((v,i)=>{const r=.5*(2*v+(p2[i]-p0[i])*u+(2*p0[i]-5*v+4*p2[i]-p3[i])*u*u+(3*v-p0[i]-3*p2[i]+p3[i])*u*u*u);return i>2?Math.max(.01,r):r}));
+    }
+    out.push(pts[pts.length-1]);skin(out,paint,parent,n,jit);
+  }
+  const flat=c=>()=>c, boneP=h=>h<-.4?C.old:C.bone;
+  const std=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.8},o));
+  const put=(geo,m,parent,x=0,y=0,z=0)=>{const e=new THREE.Mesh(geo,m);e.position.set(x,y,z);e.castShadow=true;parent.add(e);return e};
+  const ball=(x,y,z,r,c,parent,sx=1,sy=1,sz=1)=>{const e=put(new THREE.IcosahedronGeometry(r,1),std(c),parent,x,y,z);e.scale.set(sx,sy,sz);return e};
+  const rod=(pts,c,parent,r)=>put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),14,r,6,false),std(c),parent);
+  // a long bone with knobbed ends
+  const longBone=(to,r,parent)=>{
+    const at=u=>to.map(v=>v*u);
+    tube([[...at(0),r*1.5,r*1.5],[...at(.14),r,r],[...at(.5),r*.78,r*.78],[...at(.86),r,r],[...at(1),r*1.5,r*1.5]],boneP,parent,9,.03,2);
+    for(const s of [-1,1]){ball(s*r,0,0,r*1.1,C.bone,parent);ball(to[0]+s*r,to[1],to[2],r*1.1,C.bone,parent)}
+  };
+  const metal=c=>std(c,{metalness:.35,roughness:.45,side:THREE.DoubleSide});
+  const plate=(geo,c,parent,x=0,y=0,z=0)=>put(geo,metal(c),parent,x,y,z);
+  const dome=(r,c,parent,x,y,z,len=Math.PI/2)=>plate(new THREE.SphereGeometry(r,12,5,0,Math.PI*2,0,len),c,parent,x,y,z);
+  const root=new THREE.Group(),body=group(root,0,0,0),hips=group(body,0,2.55,0);
+  tube([[0,-.2,0,.5,.36],[0,.15,0,.55,.38]],()=>C.dark,hips,14);
+  const torso=group(hips,0,0,0);
+  tube([[0,0,0,.52,.36],[0,.5,0,.56,.4],[0,1.15,.04,.9,.55],[0,1.6,0,.86,.46],[0,1.85,0,.35,.28]],(h,k)=>k<3?C.dark:C.steel,torso,18,.02);
+  tube([[0,.05,0,.62,.46],[0,.3,0,.63,.47]],()=>C.leather,torso,18,.01,2);
+  plate(new THREE.OctahedronGeometry(.2),C.gold,torso,0,.18,.5).scale.set(1,1,.5);
+  for(const s of [-1,1])rod([[s*.7,1.7,.34],[s*.3,1.38,.58],[0,1.12,.64]],C.gold,torso,.045);
+  plate(new THREE.OctahedronGeometry(.17),C.red,torso,0,1.12,.66).scale.set(1,1.3,.6);
+  // tabard, hip plates, cape
+  const cloth=(pts,c,parent)=>{const t=[];for(let i=1;i<pts.length-1;i++)t.push([pts[0],pts[i],pts[i+1]]);mesh(t,t.map(()=>c),parent)};
+  cloth([V(-.32,.1,.5),V(.32,.1,.5),V(.38,-1.15,.58),V(0,-1.5,.6),V(-.38,-1.15,.58)],C.red,torso);
+  for(const s of [-1,1])for(let i=0;i<3;i++){const p=plate(new THREE.BoxGeometry(.5,.34,.12),i%2?C.dark:C.steel,torso,s*(.52+i*.03),-.12-i*.26,.2);p.rotation.set(-.05,s*.55,s*.14)}
+  const cape=group(torso,0,1.65,-.46);
+  for(let i=-3;i<=3;i++){const x=i*.24;cloth([V(x-.14,0,0),V(x+.14,0,0),V(x*1.75+.22,-3.1,-.65),V(x*1.8,-3.4-(i&1)*.25,-.7),V(x*1.75-.22,-3.1,-.65)],i%2?C.red:C.red2,cape)}
+  // head and winged helmet
+  const head=group(torso,0,1.9,0);
+  tube([[0,-.12,0,.24,.24],[0,.14,.02,.2,.2]],()=>C.skin,head,10);
+  tube([[0,.12,.1,.2,.2],[0,.3,.06,.38,.36],[0,.62,.02,.43,.42],[0,.88,0,.3,.3]],()=>C.skin,head,14,.02);
+  for(const s of [-1,1]){ball(s*.14,.54,.41,.055,C.hole,head,1.4,.8,.6);rod([[s*.05,.62,.45],[s*.27,.66,.4]],C.hair,head,.035)}
+  tube([[0,.14,.2,.18,.18],[0,.28,.2,.34,.27],[0,.4,.14,.36,.3]],()=>C.hair,head,12,.06,2);
+  dome(.5,C.steel,head,0,.66,-.01);
+  tube([[0,.64,0,.52,.52],[0,.72,0,.52,.52]],()=>C.gold,head,18,0,1);
+  rod([[0,.7,.51],[0,.5,.52],[0,.38,.5]],C.gold,head,.05);
+  for(const s of [-1,1]){
+    plate(new THREE.BoxGeometry(.09,.5,.34),C.steel,head,s*.43,.45,.08);
+    cloth([V(s*.46,.65,.05),V(s*.75,1.0,-.1),V(s*1.05,1.55,-.45),V(s*.68,1.2,-.38),V(s*.8,1.05,-.55),V(s*.48,.88,-.32)],C.gold,head);
+  }
+  for(let i=0;i<9;i++){const u=i/8;spike(V(0,1.12-u*u*.35,.25-u*.75),V(0,1.55-u*.5,-.05-u*.95),.11,i%2?C.red:C.red2,head)}
+  // legs
+  const legs=[];
+  for(const s of [-1,1]){
+    const hip=group(hips,s*.36,0,0);
+    tube([[0,0,0,.31,.31],[s*.04,-.6,.02,.29,.29],[s*.07,-1.15,.04,.21,.21]],()=>C.dark,hip,12);
+    const knee=group(hip,s*.07,-1.15,.04);
+    dome(.24,C.gold,knee,0,0,.12,Math.PI*.55).rotation.x=Math.PI/2;
+    tube([[0,0,0,.22,.22],[0,-.35,-.02,.29,.3],[0,-.95,-.05,.21,.21]],()=>C.steel,knee,12);
+    tube([[0,-.8,-.05,.26,.27],[0,-.92,-.05,.26,.27]],()=>C.gold,knee,12,0,1);
+    tube([[0,-1.15,-.3,.22,.19],[0,-1.15,.1,.3,.22],[0,-1.24,.48,.24,.12]],()=>C.dark,knee,12,.01);
+    tube([[0,-.9,-.05,.23,.24],[0,-1.15,-.07,.25,.26]],()=>C.dark,knee,12,0,1);
+    legs.push({hip,knee,s});
+  }
+  // arms with layered pauldrons
+  const arms=[];
+  for(const s of [-1,1]){
+    const sh=group(torso,s*.98,1.5,0);
+    tube([[0,0,0,.27,.27],[s*.08,-.8,0,.2,.2]],()=>C.dark,sh,12);
+    [[0,.55,C.steel],[-.24,.47,C.dark],[-.42,.4,C.steel]].forEach(([y,r,c])=>{const d=dome(r,c,sh,s*(.08-y*.2),y+.04,0);d.rotation.z=-s*.4});
+    spike(V(s*.2,.45,0),V(s*.5,1.0,-.05),.13,C.gold,sh);
+    const el=group(sh,s*.08,-.82,0);ball(0,0,0,.2,C.gold,el);
+    tube([[0,0,0,.18,.18],[0,-.3,.01,.27,.28],[0,-.8,.03,.19,.19]],()=>C.steel,el,12);
+    tube([[0,-.66,.03,.25,.25],[0,-.78,.03,.24,.24]],()=>C.gold,el,12,0,1);
+    const hand=group(el,0,-1.0,.03);ball(0,0,0,.22,C.leather,hand,1,1.1,1.1);
+    arms.push({sh,el,hand,s});
+  }
+  // greatsword
+  const sword=group(arms[0].hand,0,0,0),blade=group(sword,0,0,0);blade.rotation.y=1.0;
+  const shape=new THREE.Shape();
+  [[-.2,.5],[-.34,.75],[-.24,1.0],[-.28,2.9],[0,3.45],[.28,2.9],[.24,1.0],[.34,.75],[.2,.5]].forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));
+  const bladeMat=std(C.blade,{metalness:.35,roughness:.35,emissive:0x000000});
+  put(new THREE.ExtrudeGeometry(shape,{depth:.04,bevelEnabled:true,bevelSize:.035,bevelThickness:.04,bevelSegments:1}),bladeMat,blade,0,0,-.02);
+  for(const z of [-.07,.07])rod([[0,.65,z],[0,1.6,z],[0,2.8,z]],C.gold,blade,.03);
+  tube([[0,-.42,0,.08,.08],[0,.42,0,.08,.08]],(h,k)=>C.leather,sword,8,.03,3);
+  plate(new THREE.OctahedronGeometry(.17),C.gold,sword,0,-.54,0);
+  rod([[0,.7,-.62],[0,.46,-.34],[0,.44,0],[0,.46,.34],[0,.7,.62]],C.gold,sword,.085);
+  plate(new THREE.OctahedronGeometry(.14),C.red,sword,0,.46,0).scale.set(1.2,1,1);
+
+  // effects live on the root so they do not spin with the body
+  const fx=(geo,color,parent=root)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));m.visible=false;parent.add(m);return m};
+  const show=(m,o)=>{m.material.opacity=o;m.visible=o>.01};
+  const flatRing=(a,b,color,len=Math.PI*2)=>{const g=new THREE.RingGeometry(a,b,48,1,0,len);g.rotateX(-Math.PI/2);return fx(g,color)};
+  const arcPivot=group(root,0,3.2,.2);arcPivot.rotation.set(.12,0,-.3);
+  const arcs=[[2.2,3.7,0x7fd8ff],[3.2,3.7,0xffffff]].map(([a,b,c])=>{const g=new THREE.RingGeometry(a,b,40,1,0,2.5);g.rotateX(Math.PI/2);return fx(g,c,arcPivot)});
+  const winds=[[3.0,3.5,0xffffff,2.2],[2.6,3.4,0x7fd8ff,2.6],[2.2,2.7,0xffd27a,1.9],[1.7,2.4,0x7fd8ff,2.1]].map(([a,b,c,y])=>{const m=flatRing(a,b,c,3.9);m.position.y=y;return m});
+  const waves=[0xffb340,0xff6a1f,0xffe2a0].map(c=>{const m=flatRing(.82,1,c);m.position.y=.07;return m});
+  const aura=fx(new THREE.CylinderGeometry(1.2,1.7,5,28,1,true),0xffb340);aura.position.y=2.5;
+  const impact=V(0,0,2.6);
+  const cracks=Array.from({length:11},(_,i)=>{
+    const a=i/11*Math.PI*2,g=new THREE.Group();g.position.copy(impact);g.rotation.y=a;root.add(g);
+    const m=fx(new THREE.BufferGeometry().setFromPoints([V(-.12,0,0),V(.12,0,0),V(.18,0,1.3),V(.12,0,0),V(.3,0,1.3),V(.18,0,1.3),V(.18,0,1.3),V(.3,0,1.3),V(-.08,0,2.7+(i%3)*.4)]),0xff8a24,g);m.position.y=.05;return m;
+  });
+  const rocks=Array.from({length:26},(_,i)=>{
+    const a=i*2.4,d=.9+(i%9)*.28;
+    const m=put(new THREE.ConeGeometry(.16+(i%4)*.07,.8+(i%5)*.3,5),std(i%3?0x6d6259:0x8b7a68),root,impact.x+Math.sin(a)*d,0,impact.z+Math.cos(a)*d);
+    m.rotation.set(Math.cos(a)*.4,a,-Math.sin(a)*.4);m.visible=false;return m;
+  });
+
+  let w=0,last=0,gait=0,atk=null;
+  const DUR={slash:850,whirl:1700,ultimate:2800};
+  const ease=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
+  const pulse=(a,b,c,d,x)=>ease(a,b,x)*(1-ease(c,d,x));
+  const mix=(a,b,k)=>a+(b-a)*k;
+  const to=(A,B,f)=>A.map((v,i)=>mix(v,B[i],f));
+  root.userData.fury=0;root.userData.shake=0;
+  root.userData.attack=type=>{
+    if(atk||(type==='ultimate'&&root.userData.fury<100))return;
+    atk={type,start:null};
+    root.userData.fury=type==='ultimate'?0:Math.min(100,root.userData.fury+34);
+  };
+  root.userData.update=(t,walking)=>{
+    const dt=Math.min(50,Math.max(0,t-last));last=t;
+    w+=((walking?1:0)-w)*.08;gait+=dt*.006;
+    const br=Math.sin(t*.0022);
+    let crouch=.2,lean=.08+br*.015,twist=0,turn=0,y=0,z=0,glow=0,flutter=.08+br*.03+.3*w;
+    let R=[-.2,-.35,-.75,2.15],L=[-.05,.32+br*.02,-.45];
+    R[0]+=Math.sin(gait)*.18*w;L[0]-=Math.sin(gait)*.5*w;
+    let k=0,type=null;
+    if(atk){
+      if(atk.start===null)atk.start=t;
+      k=(t-atk.start)/DUR[atk.type];
+      if(k>=1)atk=null;else type=atk.type;
+    }
+    arcs.forEach(m=>show(m,0));winds.forEach(m=>show(m,0));waves.forEach(m=>show(m,0));cracks.forEach(m=>show(m,0));show(aura,0);
+    rocks.forEach(m=>m.visible=false);root.userData.shake=0;
+    if(type==='slash'){
+      const up=pulse(0,.28,.36,.48,k),cut=pulse(.36,.5,.72,1,k);
+      R=to(to(R,[-2.6,-.9,-.5,2.4],up),[-.9,.5,-.1,3.0],cut);
+      twist=-.75*up+.75*cut;lean+=-.12*up+.3*cut;crouch+=.25*cut;z=.7*cut;L[1]+=.7*cut;
+      arcPivot.rotation.y=mix(-1.4,.9,ease(.36,.58,k));
+      arcs.forEach((m,i)=>show(m,(i?.95:.65)*pulse(.36,.44,.52,.76,k)));
+    }else if(type==='whirl'){
+      const out=pulse(0,.14,.86,1,k),sp=ease(.1,.9,k);
+      turn=sp*Math.PI*8;
+      R=to(R,[-.2,-1.45,-.05,Math.PI],out);L=to(L,[-.2,1.3,-.2],out);
+      crouch+=.28*out;lean+=.1*out;flutter+=.9*out;glow=out*.5;
+      winds.forEach((m,i)=>{m.rotation.y=turn*(1+i*.07)+i*1.7;show(m,(.65-i*.08)*pulse(.14,.28,.76,.92,k))});
+    }else if(type==='ultimate'){
+      const charge=pulse(0,.2,.42,.54,k),hit=pulse(.46,.55,.84,1,k),air=Math.sin(Math.PI*ease(.3,.55,k));
+      R=to(to(R,[-2.85,-.12,-.4,2.45],charge),[-.95,.05,-.15,3.4],hit);
+      L=to(to(L,[-2.5,.2,-.5],charge),[-.9,-.1,-.5],hit);
+      lean+=-.2*charge+.5*hit;crouch+=.3*pulse(.1,.26,.28,.36,k)+.65*hit;
+      y=2.4*air;z=1.1*pulse(.3,.55,.84,1,k);flutter+=1.0*air+.4*charge;
+      glow=Math.max(charge,hit*(1-ease(.6,.85,k)));
+      show(aura,.22*charge);aura.rotation.y=t*.004;
+      waves.forEach((m,i)=>{const u=(k-.55-i*.05)/.3;if(u>0&&u<1){m.position.set(impact.x,.07+i*.02,impact.z);m.scale.setScalar(.5+u*(5.2-i));show(m,1-u)}});
+      cracks.forEach(m=>{const u=ease(.55,.62,k);m.scale.set(1,1,Math.max(.01,u));show(m,u*(1-ease(.82,1,k)))});
+      rocks.forEach((m,i)=>{const u=ease(.55+(i%9)*.012,.62+(i%9)*.012,k)*(1-ease(.84,.99,k));m.visible=u>.01;m.scale.setScalar(Math.max(.01,u));m.position.y=u*(.25+(i%5)*.1)});
+      root.userData.shake=k>.55&&k<.74?(1-(k-.55)/.19)*9:0;
+    }
+    bladeMat.emissive.setHex(type==='ultimate'?0xff8a1f:0x3fb8ff).multiplyScalar(glow);
+    for(const l of legs){
+      const p=gait+(l.s<0?0:Math.PI);
+      l.hip.rotation.set(-crouch+Math.sin(p)*.5*w,0,l.s*.07);
+      l.knee.rotation.x=crouch*1.9+Math.max(0,-Math.cos(p))*.8*w;
+    }
+    hips.position.y=2.55-1.15*(1-Math.cos(crouch))-1.2*(1-Math.cos(crouch*.9))+Math.abs(Math.sin(gait))*.09*w;
+    body.position.set(0,y,z);body.rotation.y=turn;
+    torso.rotation.set(lean+.07*w,twist+Math.sin(gait)*.1*w,0);head.rotation.set(-lean*.5,-twist*.6,0);
+    cape.rotation.x=flutter+Math.sin(t*.006)*.04;
+    const [r,l]=arms;
+    r.sh.rotation.set(R[0],0,R[1]);r.el.rotation.x=R[2];sword.rotation.x=R[3];
+    l.sh.rotation.set(L[0],0,L[1]);l.el.rotation.x=L[2];
+  };
+  root.userData.update(0,false);
+  return root;
+}
+const stage=document.getElementById('stage');
+try{
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xdfeaff,0x6b5a48,.75));
+  const sun=new THREE.DirectionalLight(0xffe8c8,.85);sun.position.set(3,12,6);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;
+  Object.assign(sun.shadow.camera,{left:-6,right:6,top:9,bottom:-3});scene.add(sun);
+  const rim=new THREE.DirectionalLight(0x9fc4ff,.35);rim.position.set(-6,5,-5);scene.add(rim);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.2}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(5,40),new THREE.MeshStandardMaterial({color:0x2c3446,flatShading:true,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.03;scene.add(ground);
+  const hero=createWarrior();scene.add(hero);
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;
+    const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(4.8/t,5.4/(t*cam.aspect));
+    cam.position.set(0,2.8+d*.26,d);cam.lookAt(0,2.8,0);cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);resize();
+  let target=-.45,angle=-.45,spin=false,px=null;
+  const mode={walk:false};
+  const show=()=>Object.keys(mode).forEach(k=>document.getElementById(k).setAttribute('aria-pressed',mode[k]));
+  Object.keys(mode).forEach(k=>document.getElementById(k).onclick=()=>{const v=!mode[k];Object.keys(mode).forEach(j=>mode[j]=false);mode[k]=v;show()});
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{hero.userData.attack(b.dataset.k)});
+  const spinBtn=document.getElementById('spin');
+  const setSpin=v=>{spin=v;spinBtn.setAttribute('aria-pressed',v)};
+  spinBtn.onclick=()=>setSpin(!spin);
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{setSpin(false);const a=+b.dataset.a;target=a+Math.round((angle-a)/(Math.PI*2))*Math.PI*2});
+  stage.onpointerdown=e=>{px=e.clientX;setSpin(false);stage.setPointerCapture(e.pointerId)};
+  stage.onpointermove=e=>{if(px!==null){target+=(e.clientX-px)*.012;px=e.clientX}};
+  stage.onpointerup=stage.onpointercancel=()=>px=null;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setAnimationLoop(t=>{
+    if(spin)target+=.01;
+    angle+=(target-angle)*.15;hero.rotation.y=angle;
+    hero.userData.update(t,mode.walk);
+    const f=hero.userData.fury,s=hero.userData.shake;
+    document.querySelector('#fury i').style.width=f+'%';document.getElementById('ult').disabled=f<100;
+    renderer.domElement.style.transform=s&&!still?`translate(${Math.sin(t*.09)*s}px,${Math.cos(t*.13)*s}px)`:'';
+    renderer.render(scene,cam);
+  });
+}catch(e){document.getElementById('msg').textContent='تعذّر تشغيل الرسم ثلاثي الأبعاد. جرّب متصفحاً آخر.';console.error(e)}
+</script>

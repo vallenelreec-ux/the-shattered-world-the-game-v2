@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Avallon — قياس الأداء 3×60s</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #0b141b; color: #e8f1f5; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
+      #game { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+      #panel {
+        position: fixed; top: 12px; left: 12px; z-index: 10;
+        width: min(360px, calc(100vw - 24px));
+        background: rgba(10, 20, 27, .92);
+        border: 1px solid #24404f; border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 13px; line-height: 1.7;
+      }
+      body.running #panel,
+      body.running #badge { display: none; }
+      h1 { margin: 0 0 6px; font-size: 17px; }
+      p { margin: 0 0 10px; color: #8fa8b5; font-size: 12px; }
+      label { display: flex; gap: 8px; align-items: center; margin: 6px 0; color: #b9ccd6; }
+      input { width: 80px; padding: 5px 8px; border-radius: 8px; border: 1px solid #24404f; background: #13202a; color: #e8f1f5; font: inherit; }
+      button {
+        width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 10px;
+        border: 1px solid #e8b04a; background: #e8b04a; color: #10202a;
+        font: inherit; font-weight: 700; cursor: pointer;
+      }
+      button:disabled { opacity: .5; cursor: default; }
+      #status { margin-top: 10px; color: #9ee8a6; min-height: 20px; }
+      #log { margin: 8px 0 0; max-height: 30vh; overflow: auto; font-size: 11px; color: #8fa8b5; white-space: pre-wrap; }
+      #badge { position: fixed; bottom: 12px; left: 12px; z-index: 10; padding: 6px 10px; border-radius: 8px; background: rgba(10,20,27,.85); border: 1px solid #24404f; color: #8fa8b5; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" src="/" title="Avallon World"></iframe>
+
+    <aside id="panel">
+      <h1>قياس الأداء — 3 جولات</h1>
+      <p>اللعبة كتخدم فلـ iframe بنفس مقاس الشاشة. خلّي هاد التاب فـ المقدمة حتى يسالي.</p>
+      <label>مدة الجولة (ثانية) <input id="duration" type="number" value="60" min="10" max="120" /></label>
+      <label>وقت الاستقرار (ثانية) <input id="settle" type="number" value="30" min="5" max="120" /></label>
+      <label>عدد الجولات <input id="runs" type="number" value="3" min="1" max="5" /></label>
+      <button id="start">بدء القياس</button>
+      <div id="status">واجد.</div>
+      <pre id="log"></pre>
+    </aside>
+
+    <div id="badge"></div>
+
+    <script>
+      const frame = document.getElementById('game');
+      const startButton = document.getElementById('start');
+      const statusEl = document.getElementById('status');
+      const logEl = document.getElementById('log');
+      const badge = document.getElementById('badge');
+      let running = false;
+
+      const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const log = (line) => {
+        const stamp = new Date().toLocaleTimeString();
+        logEl.textContent += `[${stamp}] ${line}\n`;
+        logEl.scrollTop = logEl.scrollHeight;
+      };
+      const setStatus = (text) => { statusEl.textContent = text; };
+
+      function deviceInfo() {
+        const gl = frame.contentWindow?.document.createElement('canvas').getContext('webgl');
+        let renderer = null;
+        let vendor = null;
+        try {
+          const info = gl?.getExtension('WEBGL_debug_renderer_info');
+          if (info) {
+            vendor = gl.getParameter(info.UNMASKED_VENDOR_WEBGL);
+            renderer = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+          }
+        } catch {}
+        return {
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          language: navigator.language,
+          dpr: window.devicePixelRatio,
+          screen: { width: screen.width, height: screen.height },
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          hardwareConcurrency: navigator.hardwareConcurrency || null,
+          deviceMemoryGiB: navigator.deviceMemory ?? null,
+          webglVendor: vendor,
+          webglRenderer: renderer,
+        };
+      }
+
+      async function waitForBenchmarkHook(timeoutMs = 45000) {
+        const started = Date.now();
+        while (Date.now() - started < timeoutMs) {
+          try {
+            if (typeof frame.contentWindow.__AVALLON_RUN_ISLAND_BENCHMARK__ === 'function') return true;
+          } catch {}
+          await delay(300);
+        }
+        return false;
+      }
+
+      async function reloadGame() {
+        frame.contentWindow.location.reload();
+        await delay(1500);
+        const ready = await waitForBenchmarkHook();
+        if (!ready) throw new Error('اللعبة ما تحمّلاتش (benchmark hook missing)');
+        // Close the first-run weapon/class modal so the scene matches the
+        // documented idle scenario. Harmless when no modal is open.
+        await delay(700);
+        try {
+          frame.contentWindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+        } catch {}
+        await delay(300);
+      }
+
+      function downloadBundle(bundle) {
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'island-benchmark-3-runs.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      async function start() {
+        if (running) return;
+        running = true;
+        startButton.disabled = true;
+        document.body.classList.add('running');
+        logEl.textContent = '';
+
+        const durationSec = Math.max(10, Math.min(120, Number(document.getElementById('duration').value) || 60));
+        const settleSec = Math.max(5, Math.min(120, Number(document.getElementById('settle').value) || 30));
+        const runCount = Math.max(1, Math.min(5, Number(document.getElementById('runs').value) || 3));
+        const durationMs = durationSec * 1000;
+
+        const device = deviceInfo();
+        const label = `Mobile runner: ${navigator.userAgentData?.platform || navigator.platform} | ${device.viewport.width}x${device.viewport.height} @${device.dpr}x`;
+        log(`device: ${label}`);
+        log(`duration=${durationSec}s settle=${settleSec}s runs=${runCount}`);
+
+        const reports = [];
+        try {
+          for (let index = 0; index < runCount; index += 1) {
+            setStatus(`جولة ${index + 1}/${runCount}: تحميل…`);
+            log(`run ${index + 1}: reload`);
+            await reloadGame();
+            log(`run ${index + 1}: settle ${settleSec}s`);
+            setStatus(`جولة ${index + 1}/${runCount}: استقرار ${settleSec}s`);
+            await delay(settleSec * 1000);
+
+            setStatus(`جولة ${index + 1}/${runCount}: قياس ${durationSec}s`);
+            log(`run ${index + 1}: capture ${durationSec}s`);
+            const promise = frame.contentWindow.__AVALLON_RUN_ISLAND_BENCHMARK__({
+              durationMs,
+              deviceLabel: `${label} | run ${index + 1}`,
+            });
+            const timeout = delay(durationMs + 20000).then(() => {
+              throw new Error(`run ${index + 1}: timeout`);
+            });
+            const report = await Promise.race([promise, timeout]);
+            reports.push(report);
+            log(`run ${index + 1}: ${report.status} | fps=${report.fps?.toFixed?.(2)} | p95=${report.frameTimeMs?.p95}`);
+          }
+
+          const bundle = {
+            schemaVersion: 1,
+            benchmarkId: 'avallon-island-idle-v1',
+            generatedAt: new Date().toISOString(),
+            captureMode: 'in-app mobile/desktop runner, same-origin iframe',
+            device,
+            settings: { durationMs, settleMs: settleSec * 1000, runs: runCount },
+            reports,
+          };
+          downloadBundle(bundle);
+          log('bundle downloaded: island-benchmark-3-runs.json');
+          setStatus('✅ سالا — الملف تنزّل.');
+        } catch (error) {
+          console.error(error);
+          log(`ERROR: ${error?.message || error}`);
+          setStatus(`❌ ${error?.message || error}`);
+        } finally {
+          running = false;
+          startButton.disabled = false;
+          document.body.classList.remove('running');
+        }
+      }
+
+      startButton.addEventListener('click', start);
+
+      function updateBadge() {
+        badge.textContent = `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x — ${navigator.userAgent.includes('Android') ? 'Android' : 'Desktop'}`;
+      }
+      updateBadge();
+      window.addEventListener('resize', updateBadge);
+
+      // Automation hook (used by the agent when a physical phone is connected).
+      window.__RUN_AVALLON_BENCHMARK__ = start;
+      window.__AVALLON_BENCHMARK_REPORTS__ = () => {
+        try { return frame.contentWindow.__AVALLON_BENCHMARK_LAST__ ?? null; } catch { return null; }
+      };
+    </script>
+  </body>
+</html>

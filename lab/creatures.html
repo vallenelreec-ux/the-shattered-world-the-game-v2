@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Avallon — مختبر المخلوقات</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: #0d1720;
+        color: #e8f1f5;
+        font-family: "Segoe UI", "Noto Naskh Arabic", Tahoma, sans-serif;
+        overflow: hidden;
+      }
+      #app { display: flex; height: 100%; }
+      #panel {
+        width: 330px;
+        flex: 0 0 330px;
+        background: #13202a;
+        border-inline-end: 1px solid #24404f;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #panel header { padding: 18px 18px 8px; }
+      #panel h1 { margin: 0; font-size: 20px; }
+      #panel header p { margin: 6px 0 0; color: #8fa8b5; font-size: 12px; }
+      #species { display: flex; gap: 8px; padding: 8px 14px 12px; }
+      .species {
+        flex: 1;
+        font: inherit;
+        font-size: 13px;
+        padding: 10px 8px;
+        border-radius: 12px;
+        border: 1px solid #24404f;
+        background: #16242f;
+        color: #e8f1f5;
+        cursor: pointer;
+      }
+      .species[aria-pressed="true"] { border-color: #e8b04a; color: #e8b04a; }
+      #info { padding: 0 16px 10px; font-size: 11px; color: #8fa8b5; line-height: 1.8; }
+      #info b { color: #e8f1f5; font-weight: 600; }
+      #clips {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 14px 20px;
+        border-top: 1px solid #24404f;
+      }
+      #clips h2 { font-size: 12px; color: #8fa8b5; margin: 4px 0 8px; font-weight: 600; }
+      #clipList { display: flex; flex-wrap: wrap; gap: 6px; }
+      .clip {
+        font: inherit;
+        font-size: 11px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        border: 1px solid #24404f;
+        background: #16242f;
+        color: #e8f1f5;
+        cursor: pointer;
+      }
+      .clip[aria-pressed="true"] { border-color: #e8b04a; color: #e8b04a; }
+      #stage { position: relative; flex: 1; min-width: 0; }
+      #c { display: block; width: 100%; height: 100%; }
+      #hud {
+        position: absolute;
+        inset-inline-start: 16px;
+        bottom: 14px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: rgba(13, 23, 32, .75);
+        border: 1px solid #24404f;
+        font-size: 12px;
+        color: #8fa8b5;
+        line-height: 1.7;
+        pointer-events: none;
+        white-space: pre;
+      }
+      #loading {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #8fa8b5;
+        font-size: 14px;
+      }
+      @media (max-width: 820px) {
+        #app { flex-direction: column; }
+        #panel { width: 100%; flex: 0 0 auto; max-height: 48%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="panel">
+        <header>
+          <h1>المخلوقات</h1>
+          <p>مختبر تطويري — rig + clips ديال fikit</p>
+        </header>
+        <div id="species"></div>
+        <div id="info"></div>
+        <div id="clips">
+          <h2>الأنيميشن</h2>
+          <div id="clipList"></div>
+        </div>
+      </aside>
+      <main id="stage">
+        <canvas id="c"></canvas>
+        <div id="loading">جارٍ التحميل…</div>
+        <div id="hud"></div>
+      </main>
+    </div>
+    <script type="module" src="./creatures.ts"></script>
+  </body>
+</html>

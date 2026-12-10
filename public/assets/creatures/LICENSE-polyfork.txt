@@ -1,0 +1,8 @@
+Creature meshes in this folder are Polyfork assets, used under CC BY 4.0.
+Credit line (keep with the files):
+
+Minotaur by Polyfork (https://polyfork.dev/asset/minotaur-base), CC BY 4.0
+Alpine ibex by Polyfork (https://polyfork.dev/asset/alpine-ibex-base), CC BY 4.0
+
+https://creativecommons.org/licenses/by/4.0/
+Full terms: https://polyfork.dev/licensing

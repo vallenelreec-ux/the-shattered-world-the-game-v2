@@ -1,0 +1,142 @@
+{
+  "Idle": {
+    "duration": 2.5,
+    "bones": 22
+  },
+  "Walk": {
+    "duration": 1.333,
+    "bones": 22
+  },
+  "Run": {
+    "duration": 0.933,
+    "bones": 22
+  },
+  "Crouch": {
+    "duration": 2.933,
+    "bones": 22
+  },
+  "Crouch walk": {
+    "duration": 2.0,
+    "bones": 22
+  },
+  "Jog": {
+    "duration": 0.933,
+    "bones": 22
+  },
+  "Sprint": {
+    "duration": 0.667,
+    "bones": 22
+  },
+  "Sword slash A": {
+    "duration": 0.433,
+    "bones": 22
+  },
+  "Sword slash B": {
+    "duration": 0.533,
+    "bones": 22
+  },
+  "Sword combo": {
+    "duration": 3,
+    "bones": 22
+  },
+  "Sword block": {
+    "duration": 1.233,
+    "bones": 22
+  },
+  "Sword idle": {
+    "duration": 1.667,
+    "bones": 22
+  },
+  "Sword attack": {
+    "duration": 1.533,
+    "bones": 22
+  },
+  "Shield bash": {
+    "duration": 0.833,
+    "bones": 22
+  },
+  "Shield break": {
+    "duration": 1.067,
+    "bones": 22
+  },
+  "Spell cast": {
+    "duration": 0.5,
+    "bones": 22
+  },
+  "Spell idle": {
+    "duration": 2.1,
+    "bones": 22
+  },
+  "Spell raise": {
+    "duration": 0.533,
+    "bones": 22
+  },
+  "Spell lower": {
+    "duration": 0.433,
+    "bones": 22
+  },
+  "Throw": {
+    "duration": 1.333,
+    "bones": 22
+  },
+  "Roll": {
+    "duration": 1.467,
+    "bones": 22
+  },
+  "Punch cross": {
+    "duration": 1,
+    "bones": 22
+  },
+  "Kick": {
+    "duration": 1.6,
+    "bones": 22
+  },
+  "Slide": {
+    "duration": 2,
+    "bones": 22
+  },
+  "Hit chest": {
+    "duration": 0.333,
+    "bones": 22
+  },
+  "Hit head": {
+    "duration": 0.433,
+    "bones": 22
+  },
+  "Knockback": {
+    "duration": 0.833,
+    "bones": 22
+  },
+  "Death": {
+    "duration": 2.4,
+    "bones": 22
+  },
+  "Get up": {
+    "duration": 1.533,
+    "bones": 22
+  },
+  "Zombie attack": {
+    "duration": 1.8,
+    "bones": 22
+  },
+  "Zombie idle": {
+    "duration": 1.333,
+    "bones": 22
+  },
+  "Zombie walk": {
+    "duration": 1.333,
+    "bones": 22
+  },
+  "Jump start": {
+    "duration": 1.333,
+    "bones": 22
+  },
+  "Jump in air": {
+    "duration": 2.5,
+    "bones": 22
+  },
+  "Hard landing": {
+    "duration": 1.267,
+    "bones": 22
+  }
+}

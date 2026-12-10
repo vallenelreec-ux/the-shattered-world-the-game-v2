@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    background-color: #102636;
+    color: #f2f6f4;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Custom slim scrollbar for RTL bottom sheets */
+.avallon-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.avallon-scroll::-webkit-scrollbar-track {
+  background: rgba(8, 14, 20, 0.45);
+}
+.avallon-scroll::-webkit-scrollbar-thumb {
+  background: rgba(232, 176, 74, 0.35);
+  border-radius: 3px;
+}
+.avallon-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 176, 74, 0.6);
+}
+
