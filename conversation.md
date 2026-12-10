@@ -581,3 +581,43 @@ Next Steps:
 
 Approval Required:
 - Game Director confirmation on unapproved proposals listed in `conversation.md` Section 8 (`CLASS-BALANCE-PROPOSAL.md`, `CLASS-DESIGN.md` open questions, whether `MAX_PLAYER_LEVEL` should ever expand from `20` to `50`, and whether to refresh `docs/island-runtime-manifest.json` after campfire removal & instancing).
+
+### assistant — 2026-12-10 — Enemy AI & Creature Behavior Analysis (Evaluation Test 01)
+
+Status: COMPLETED (Analysis Only — Zero Code Changes)
+
+Objective:
+Conduct a full source-verified technical and game-AI analysis of Shattered World V2's enemy AI, creature behaviors (focusing on Island 1 while noting Island 2 reuse), animation/asset usage, immersion gaps, and PC/Android performance characteristics without modifying any gameplay files.
+
+Work Completed:
+- Inspected `AGENTS.md`, `conversation.md`, `docs/ASSETS-ANIMATIONS.md`, `docs/NEW-ASSET-PACKS.md`, `docs/performance/CAPTURE-PC-2026-12-02.md`, `docs/performance/CAPTURE-POST-REFACTOR-2026-12-02.md`, and `public/assets/animations/manifest.json`.
+- Audited runtime AI, combat, spawning, entity definitions, targeting, pointer raycasting, procedural rigs, nameplates, VFX, and bundled creature assets across `src/game/enemyAiSystem.ts`, `src/gameplay/enemies/stats.ts`, `src/game/combatSystem.ts`, `src/game/engineEntities.ts`, `src/game/worldBuilders.ts`, `src/game/models.ts`, `src/game/IslandEngine.ts`, `src/game/skillExecutor.ts`, `src/game/pointerInput.ts`, `src/game/targeting.ts`, `src/game/nameplates.ts`, `src/game/vfx.ts`, `src/anim/fikitAnim.ts`, `src/game/fikitHero.ts`, and `lab/creatures.ts`.
+- Verified key architectural facts:
+  - All 5 creature types (`wolf`, `goblin`, `golem`, `boss_golem`, `stag`) share one state machine (`stepEnemies` in `src/game/enemyAiSystem.ts:370–647`) and one entity shape (`WolfEntity` in `src/game/engineEntities.ts:64–91`).
+  - Island 1 spawns up to 6 Shadow Wolves (forest, Lv 1–3), 4 Forest Goblins (forest, Lv 3–7), 4 Lava Golems (volcano, Lv 10), 1 Elder Lava Golem boss (volcano, Lv 15), and 5 Plains Stags (plains, Lv 1–2); Island 2 spawns 6 goblins, 5 wolves, 4 golems, and 1 boss golem (`src/game/worldBuilders.ts:1446–1516, 2199–2235`).
+  - Verified critical gaps: identical combat cadence/attack selection across all hostile species (`rand() < 0.35 ? 'pounce' : 'bite'`); `boss_golem` phase shifts (`2/3` and `1/3` HP in `src/game/combatSystem.ts:273–290`) produce only visual shockwave + text with zero behavioral/AI change in `stepEnemies`; golem/boss shockwave VFX is visual-only (damage still single-target hit check); `createWolf()` implements a full `howling` animation (`src/game/models.ts:1749–1830`) that is never triggered (`enemyAiSystem.ts:624` passes `false`); no enemy-to-enemy separation and uniform obstacle push radius (`q.r + 0.45`) regardless of creature scale (`0.35` to `0.98`); heavy per-instance mesh/material duplication on procedural rigs (64 meshes per wolf, 31 materials per goblin).
+  - Documented `PROPOSED` incremental improvements (no full AI rewrite needed) and Android performance optimizations in the delivered 9-section report.
+
+Files Modified:
+- `conversation.md` — Appended this Evaluation Test 01 analysis report in Section 10. (Zero source, asset, doc, or config files modified.)
+
+Verification:
+- Direct file inspection and `grep` verification across all cited files (`src/game/*`, `src/gameplay/*`, `src/anim/*`, `lab/*`, `docs/*`, `public/assets/*`) — passed (`0` unverified source claims; `0` gameplay files modified).
+- `conversation.md` formatting check (trailing whitespace, CRLF, conflict markers, untouched lines 1–584) — verified after edit.
+- Build/test commands (`npm run verify`, `npm run lint`, `npm run build`) — NOT RUN (read-only evaluation task with zero code changes; CI baseline remains green from prior verified run).
+- `git status` / `git diff --check` — NOT RUN (`.git` directory absent in sandbox container).
+
+Decisions:
+- None implemented (analysis-only task). All recommendations in the delivered report are `PROPOSED` only and require Game Director approval before implementation.
+
+Problems / Limitations:
+- Real Android 3×60s benchmark telemetry (`lab/benchmark.html`) remains `BLOCKED` on physical device access; mobile performance impact estimates are derived from static mesh/material/loop inspection and PC telemetry baselines.
+- Out-of-scope observations confirmed from source: `o.hitIn <= 0` in `stepEnemies` checks `d < stat.reach + 0.7` only at impact time without checking player dodge/dash angle, and `stepEnemies` uses `ctx.rand()` at runtime (`enemyAiSystem.ts:562, 581–584`) which shares the post-build RNG object (though after scene build completes). Any future `spawnEnemy` additions must not alter `buildIslandWorldScene` `rand()` order without manifest verification.
+
+Next Steps:
+- Game Director review of the Evaluation Test 01 report and selection of which `PROPOSED` AI/performance phases to approve (recommended starting order: Boss phase + Golem AoE fix -> Per-species AI profiles + pack/howl behaviors + Wolf/Goblin material consolidation -> Distance-based AI/animation throttling + Ibex/Minotaur creature integration).
+- Proceed with existing queued **Item 4 (`scripts/verify-combat.ts`)** so AI behavioral changes can be regression-tested deterministically.
+
+Approval Required:
+- Game Director sign-off before implementing any `PROPOSED` enemy AI behavior changes, boss mechanics, new creature placements (`minotaur-base.glb` / `alpine-ibex-base.glb`), or rig/material refactors.
+
