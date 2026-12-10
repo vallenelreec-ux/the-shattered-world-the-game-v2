@@ -66,7 +66,7 @@ initScene()
 | `src/game/store.ts` | `chooseStartingClass()` — بلا شرط المستوى 20؛ `loadGameState(saveKey)` |
 | `src/game/accounts.ts` | حسابات محلية (PBKDF2)، 3 شخصيات لكل حساب، `saveKey` مستقل، ونسخ `island-farm` القديم |
 | `src/components/StartScreen.tsx` | شاشة الدخول / التسجيل / قائمة الشخصيات / إنشاء شخصية + اختيار الفئة |
-| `src/components/ClassModelPreview.tsx` | معاينة 3D اختيارية للموديل (غير مستعملة فـ الكاردات دابا) |
+| `src/components/ClassModelPreview.tsx` | معاينة 3D للموديل — مربوطة ومحمّلة كسولاً فـ `StartScreen.tsx` (إنشاء شخصية جديدة) و`LdoeInventoryView.tsx` |
 | `src/game/fikitHero.ts` | `FikitHeroSkin` (modelUrl/weaponNode/backpack/scale/clips) + تشغيل clips من `combat.json` |
 | `src/game/IslandEngine.ts` | `resolveHeroSkin()` + `syncHeroSkin()` + فتح المودال عند الدخول + ربط `skill1/2/3` و`ultimate` بالـ clips |
 | `src/components/GameModal.tsx` | 3 كاردات + قفل الإغلاق + عنوان المودال + زر الخروج للشخصيات |
@@ -104,7 +104,7 @@ initScene()
 
 ## 5. حدود معروفة
 
-- ما كاينش 3D preview فـ الكاردات (متّفق عليه من قبل)؛ `ClassModelPreview` موجودة ولكن غير مربوطة.
+- تم لاحقاً ربط معاينة 3D (`ClassModelPreview`) بشكل كسول فـ شاشة إنشاء الشخصية (`StartScreen.tsx`) والحقيبة (`LdoeInventoryView.tsx`)؛ كاردات الاختيار السريعة تبقى خفيفة مع معاينة واحدة مميزة.
 - الاختيار ما كيتغيّرش من داخل اللعبة؛ إلا بغينا respec/تغيير فئة من بعد، خاصنا نضيفو واجهة + قاعدة حفظ جديدة.
 - الموديلات الثلاثة عندها Idle/Walk/Run مدمجين، وclips القتال (33) مربوطين دابا بـ`IslandEngine` عبر `FikitAnimator`.
 - موازنة الأرقام كتستعمل بونص `data.ts` القديم، ماشي `ClassDef.stats` (اللي كتوصف القيم المطلقة فـ المختبر). هادشي مقصود باش ما نبدلوش توازن اللعبة الحالي.

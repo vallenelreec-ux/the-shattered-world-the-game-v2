@@ -1,23 +1,178 @@
-# سجل القرارات والتنفيذ — Avallon World
+# Shattered World — Shared Project Memory (`conversation.md`)
 
-> **القاعدة:** كل قرار أو تعديل كيتنفّذ، كيتسجّل هنا باختصار — سطر أو جوج لكل حاجة، مع الملفات المعنية.
-> هاد الملف هو نقطة التنسيق بين **opencode** و **codex** باش ما نعاودوش نفس الخدمة ولا نتناقضو.
+> **Mandatory Constitution:** Read [`AGENTS.md`](./AGENTS.md) before editing anything in this repository.
+> **Rule:** Never delete or rewrite historical reports below. Append new reports to **Section 10** using the mandatory template in `AGENTS.md`. Update Sections 1–9 only with facts verified directly from current code or explicit Game Director approvals.
+> **Status Key:** `APPROVED` · `IMPLEMENTED` · `VERIFIED` · `IN PROGRESS` · `PROPOSED` · `BLOCKED` · `DEPRECATED`
+
+---
+
+## 1. Project Identity and Current Direction
+
+- **Game Name:** **Shattered World** (`APPROVED` — formerly *Avallon World*, still used as the original island name and internal manifest/symbol prefix `__AVALLON_*`).
+- **Repository:** `vallenelreec-ux/the-shattered-world-the-game-v2`
+- **Core Concept:** Browser-based, single-player 3D isometric survival RPG built with Three.js, React, TypeScript, and Vite (`IMPLEMENTED`).
+- **Design Authority:** The repository owner / user is the **Game Director** and holds final authority on all design, balance, asset, and roadmap decisions (`APPROVED`).
+- **Active Direction:**
+  1. Preserve Starter Island (Island 1, `seed = 11`) geography and procedural layout (`APPROVED`).
+  2. Three playable classes chosen at character creation: **Knight**, **Assassin**, and **Mage** (`APPROVED`, `IMPLEMENTED`).
+  3. Expand safely toward multi-island play (repairing the beach boat with Island 1 resources to unlock Island 2; backpack-only travel while Farm and Chest stay on Island 1) with pluggable `IslandWorldAdapter` hooks ready for custom island imports (`APPROVED`, `IMPLEMENTED`, `VERIFIED` at store/registry/UI level).
+  4. Stabilize architecture via modular refactoring, deterministic verification suites, code splitting, and cross-device PC + Android benchmarking (`IN PROGRESS`).
 
 ---
 
-## كيفاش تكتب هنا
+## 2. Approved Architecture and Technical Decisions
 
-```
-### [agent] — YYYY-MM-DD
-- القرار: ...
-- الملفات: ...
-- الحالة: ✅ تم / 🟡 جاري / ⏸️ موقوف
-```
-
-- **opencode** = الكود ديال اللعبة، الفئات، الأنيميشن، الـ UI.
-- **codex** = حفظ الجزيرة، التوثيق، الـ validation، الـ zones.
+| Decision | Status | Details & Evidence |
+|---|---|---|
+| **Starter Island Preservation (`seed=11`)** | `APPROVED` / `VERIFIED` | Island 1 outline (`220` segments), Park–Miller RNG (`16807` / `2147483647`), warped quadrants, paths, and landmarks are frozen in `src/world/islandGeography.ts` and `src/world/zones.ts` (`npm run verify:zones`). |
+| **Campfire Removal on Beach** | `APPROVED` / `IMPLEMENTED` | Intentional removal of the starting beach campfire (`2026-12-03`). Explains the expected `13 -> 12` anchor difference vs the historical `2026-12-02` `docs/island-runtime-manifest.json`. |
+| **Playable Classes & Weapon Pivot** | `APPROVED` / `IMPLEMENTED` | Bow/Archer removed due to missing free bow clips; 3 classes are **Knight** (`human-knight.glb`), **Assassin** (`human-assassin.glb`, thrown dagger via `Throw`), and **Mage** (`human-mage.glb`). |
+| **Local Accounts & 3 Character Slots** | `APPROVED` / `IMPLEMENTED` | `src/game/accounts.ts` + `src/components/StartScreen.tsx` manage local browser accounts (`localStorage`) with up to 3 independent character saves per account; legacy `island-farm` save is migrated into slot 1. |
+| **Unified Derived-Stat Pipeline (Phase 1)** | `APPROVED` / `VERIFIED` | `src/game/derivedStats.ts` centralizes live stat math while keeping legacy formulas unchanged (`npm run verify:stats` checks 2,488,320 scenarios). |
+| **Class Passives (`iron_bastion`, `shadow_instinct`, `arcane_flow`)** | `IMPLEMENTED` / `VERIFIED` | Implemented in `src/gameplay/passives.ts` and wired into combat/skill loops (`npm run verify:passives`). |
+| **Island 2 Travel Rules & Boat Repair Gate** | `APPROVED` / `VERIFIED` | Travel to Island 2 requires repairing the beach boat with Island 1 resources (`BOAT_REPAIR_COST` in `src/world/islandRegistry.ts`). Backpack travels; Farm & Chest remain isolated on Island 1 (`npm run verify:islands` 59/59 checks). |
+| **Modular Split of `IslandEngine.ts`** | `IMPLEMENTED` / `VERIFIED` | `IslandEngine.ts` reduced from `6,267` to `2,541` lines by extracting `worldBuilders.ts`, `skillExecutor.ts`, `enemyAiSystem.ts`, `combatSystem.ts`, `sceneBuilders.ts`, `pointerInput.ts`, `minimapRenderer.ts`, `hudSnapshot.ts`, `targeting.ts`, `boatMesh.ts`. |
+| **Dependency Cleanup & CI** | `APPROVED` / `VERIFIED` | Removed conflicting `esbuild` pin and unused `@google/genai`, `express`, `dotenv`, `@types/express`; added `.github/workflows/ci.yml` running `npm ci`, `verify`, `lint`, and `build`. |
+| **Bundle Code Splitting** | `IMPLEMENTED` / `VERIFIED` | Lazy-loaded `ClassModelPreview`, `HudOverlay`, `GameModal`, and dynamic `IslandEngine`, plus Rolldown `codeSplitting.groups` in `vite.config.ts` (60% reduction in initial gzip JS). |
+| **Fikit Asset Scope** | `APPROVED` / `IMPLEMENTED` | Only `.glb` + local `combat.json`/`sneak.json` clips are shipped (`.mjs` CDN scripts excluded). From new packs, only `minotaur-base.glb` and `alpine-ibex-base.glb` are bundled in `public/assets/creatures/`. |
 
 ---
+
+## 3. Important Gameplay Rules and Constraints
+
+1. **Authoritative Stat Source:** Live gameplay stats and bonuses MUST read from `src/game/data.ts`, `src/game/derivedStats.ts`, and `src/game/store.ts` — **never** from `src/gameplay/classes/*.ts` (visual/model/clip config only) or `docs/CLASS-BALANCE-PROPOSAL.md` (`PROPOSED`).
+2. **Level Caps (Current Live Code):**
+   - `MAX_PLAYER_LEVEL = 20` (`src/game/data.ts:22`).
+   - `MAX_CRAFT_LEVEL = 50` (`src/game/data.ts:24`, profession/craft tiers T1–T5).
+   - `ISLAND_MAX_RESOURCE_TIER` (`src/game/data.ts:472`): Island 1 = Tier `2`, Island 2 = Tier `5`.
+3. **Seeded World RNG (`seed = 11`):** Scene building (`src/game/worldBuilders.ts`, `src/game/sceneBuilders.ts`) shares one deterministic `rand()` stream. Never add, remove, or reorder `rand()` calls casually; run the manifest comparison gate (`window.__AVALLON_EXPORT_ISLAND_MANIFEST__()` + `npm run verify:zones` + `npm run verify:manifest`) whenever scene building is touched. Combat crits use `Math.random()` separately.
+4. **Save Compatibility:** Preserve `GameSaveState` backwards compatibility (`island-farm` legacy adoption, `shattered-world.local-accounts.v1`, `shattered-world.character-save.*`). `loadGameState()` deliberately rebuilds class active-skill ranks/loadout on load.
+5. **Island 2 Isolation:** `hasFarmAndChest` and `hasNpcs` are `false` on Island 2; never leak Island 1 Chest or Farm mutations onto Island 2.
+6. **Bilingual Support:** UI supports Arabic (`RTL`) and English (`LTR`) via `src/game/i18n.ts` and component helpers; new UI/engine text must cover both languages.
+
+---
+
+## 4. Current Development Status (Project Snapshot — Verified 2026-12-10)
+
+- **What It Is:** A browser-based 3D isometric single-player survival RPG (`Shattered World`) with local multi-character saves, combat, quests, resource gathering, crafting/cooking, farming, and multi-island boat travel.
+- **Tech Stack:** React `19.0.1`, React DOM `19.0.1`, TypeScript `^7.0.2`, Three.js `^0.187.0`, Tailwind CSS `^4.3.3`, Motion `^12.23.24`, Lucide React `^0.546.0`, Vite `^8.3.0` (`v8.4.0` build). Pure client-side persistence via `localStorage`; no backend server or AI API calls.
+- **Current Architecture:**
+  - `src/App.tsx` (241 lines): Account/game screen routing, `GameStore` ownership, dynamic `IslandEngine` mount, lazy `HudOverlay` & `GameModal`.
+  - `src/game/IslandEngine.ts` (2,541 lines): Core loop, camera, player controller, scene lifecycle, modal/HUD bridges — backed by extracted modules: `worldBuilders.ts` (2,269), `models.ts` (2,491), `skillExecutor.ts` (983), `vfx.ts` (708), `enemyAiSystem.ts` (647), `combatSystem.ts` (455), `sceneBuilders.ts` (402), `islandRuntimeManifest.ts` (400), `islandBenchmark.ts` (168), `minimapRenderer.ts` (195), `pointerInput.ts` (139), `hudSnapshot.ts` (150), `targeting.ts` (205), `boatMesh.ts` (287).
+  - `src/game/store.ts` (1,593 lines) + `src/game/data.ts` (1,137 lines) + `src/game/derivedStats.ts` (321 lines) + `src/game/accounts.ts` (261 lines): Saves, accounts, crafting/farming/quests, derived stats, island travel state.
+  - `src/gameplay/`: Visual class configs (`classes/*.ts`), enemy stats (`enemies/stats.ts`), and live passives (`passives.ts`, 166 lines).
+  - `src/world/`: `islandGeography.ts`, `zones.ts`, `islandRegistry.ts` (357 lines, Island 1 + Island 2 descriptors & `registerIslandAdapter()`).
+  - `src/anim/fikitAnim.ts` + `src/game/fikitHero.ts`: Mixamo-22-bone JSON clip retargeting (`combat.json`, `sneak.json`) onto Fikit GLBs.
+  - `src/components/`: `StartScreen.tsx` (627), `HudOverlay.tsx` (705), `GameModal.tsx` (2,085), `LdoeInventoryView.tsx` (646), `LdoeJoystick.tsx` (125), `ClassModelPreview.tsx` (152).
+- **Playable Systems (`IMPLEMENTED`):**
+  - Local accounts + 3 character slots + 3D `ClassModelPreview` on character creation & inventory (`VERIFIED`).
+  - 3 classes (`knight`, `assassin`, `mage`) with 9 active skills, 3 Ultimates (`earth_cleave`, `shadow_veil`, `meteor`), and 3 class passives (`iron_bastion`, `shadow_instinct`, `arcane_flow`).
+  - Crouch/sneak (`45%` speed, `20%` enemy detection, `+25%` sneak attack bonus).
+  - 5 enemy types (Shadow Wolves, Forest Goblins, Lava Golems, Elder Lava Golem boss, Plains Stags), 3 NPCs (Elder Adrik, Salem, Arthur), main/side/daily quests, 24 farm plots, cooking, crafting, storage chest, minimap (indoor & outdoor), desktop + touch/joystick controls.
+- **Island / World Status:**
+  - **Island 1 (`Starter Island`):** Preserved (`seed=11`), with beach campfire removed (`APPROVED`). Includes procedural beach travel boat + repair prompt (`IMPLEMENTED`).
+  - **Island 2 (`Outer Avallon Isle`):** Fallback procedural Island 2 (`seed=29`, Tier 3–5 resources, high-tier enemies) + pluggable `registerIslandAdapter()` infrastructure (`IMPLEMENTED`, `VERIFIED` by `verify:islands`). Waiting if user chooses to import custom Island 1 / Island 2 scene modules.
+- **Testing & CI Pipeline (`VERIFIED`):**
+  - `.github/workflows/ci.yml` runs `npm ci`, `npm run verify` (7 suites: `zones`, `saves`, `stats`, `skills`, `passives`, `targeting`, `islands`), `npm run lint` (`tsc --noEmit`), and `npm run build` on PRs and pushes to `main`.
+- **Performance & Bundle Status:**
+  - PC baseline + post-refactor captures verified (`44.99` median FPS, `16.7 ms` median frame, `33.4 ms` p95).
+  - Vite 8 code splitting (`IMPLEMENTED`, `VERIFIED`): initial login JS gzip transfer dropped **60%** (`421.52 kB` → `168.49 kB`), deferring Three.js, engine, HUD, and modals.
+- **Immediate Development Priorities (`IN PROGRESS` / Next):**
+  1. **Combat Unit Tests (`scripts/verify-combat.ts`)** — Priority Item 4.
+  2. **Physical Android 3×60s Benchmarks (`lab/benchmark.html`)** — Priority Item 9 (`BLOCKED` on real phone access).
+  3. **Custom Island 1 / Island 2 Adapter Import** — ready via `registerIslandAdapter()`, awaiting user's ready-made island files if desired.
+
+---
+
+## 5. Completed Work History (Summary Index)
+
+> Complete verbatim chronological reports from all agents are preserved in **Section 10** below.
+
+- **2026-12-02:** Asset pack audit (`opencode`), Fikit class GLBs + 33 combat clips (`opencode`), initial Git setup `cd71cf7` (`opencode`), `PLAN.md` (`opencode`/`codex`), Island v1 preservation & SVG/JSON baseline (`codex`), Runtime Manifest exporter (`codex`), PC manifest + 4 performance captures (`opencode`), benchmark `deviceLabel` bugfix (`opencode`), `fikitAnim` + creature labs (`opencode`), Phase 0 Geography/Zones/Enemies refactor + 3 post-refactor PC runs (`opencode`), local accounts + 3 character slots + class entry + inventory 3D preview (`opencode`/`codex`).
+- **2026-12-03:** Beach campfire removal (`APPROVED`) + blue-screen bugfix + bed respawn + minimap improvements + crouch/sneak animation & balance (`codex`), skill-to-clip integration (`assistant`), Assassin `shadow_veil` Ultimate rework (`codex`), `CLASS-DESIGN.md` & `CLASS-BALANCE-PROPOSAL.md` (`codex`), Phase 1 `derivedStats.ts` + `verify-unified-stats.ts` (`codex`).
+- **2026-12-05:** `PROJECT-KNOWLEDGE-REPORT.md` audit, `verify-save-migration.ts` + `verify-skills.ts` (`vibe`), early pure extractions from `IslandEngine.ts` (`vibe`).
+- **2026-12-09 / 2026-12-10:** `passives.ts` + `verify-passives.ts` + `verify-islands.ts` & multi-island boat travel architecture (`assistant`), `package.json` dependency cleanup (`esbuild` / unused deps) + GitHub Actions `ci.yml`, `IslandEngine.ts` modular split (`6,267 -> 2,541` lines) + Chromium manifest verification (`assistant`), Vite 8 / React.lazy code splitting (`assistant`), shared memory & `AGENTS.md` infrastructure setup (`2026-12-10`).
+
+---
+
+## 6. Known Issues, Technical Debt & Documentation Contradictions
+
+### Technical Debt & Known Bugs
+
+1. **Duplicate Class Stat Tables (`HIGH RISK`):** `src/game/data.ts` holds live combat bonuses, while `src/gameplay/classes/{knight,assassin,mage}.ts` holds a second, conflicting unused `stats` block (`maxHP` 140/95/85 vs live 155/115/115). Visual files must NEVER be read as combat balance.
+2. **Stale Assassin Ultimate Clip Mapping:** `src/gameplay/classes/assassin.ts` still maps `ultimate: 'Slide'`, even though `shadow_veil` returns early as a stealth buff and never triggers `Slide`.
+3. **Skill Descriptions vs Actual Code (`CLASS-DESIGN.md`):**
+   - `double_stab` (Lightning Stab) description mentions elevated crit chance, which is not implemented as a separate crit bonus in combat code.
+   - `shadow_step` description says "evades hits", but implementation performs dash + stealth + wolf aggro clear without explicit invulnerability frames; its `baseValue` rank field is also unused for damage.
+   - `aether_barrier` heals a flat `25 HP` (+15 with `arcane_flow` surge) while its rank value extends shield duration rather than heal amount.
+4. **Legacy Naming (`WolfEntity`):** `src/game/engineEntities.ts` / `combatSystem.ts` / `enemyAiSystem.ts` still name the shared enemy runtime type `WolfEntity` even though it handles wolves, goblins, golems, elder golem boss, and stags.
+5. **Missing Automated Combat Loop Tests:** `npm run verify` validates zones, saves, stats, skills, passives, targeting, and islands, but has no `scripts/verify-combat.ts` covering damage formulas, stealth consumption, crouch bonus, cooldowns, shields, and enemy AI yet.
+6. **Historical `docs/island-runtime-manifest.json` Baseline Drift:** `docs/island-runtime-manifest.json` (`2026-12-02`) predates the approved campfire removal (`2026-12-03`), instancing of volcano lava rims/pools & farm fences, and the wolf `!onPath` predicate difference (`enemy-687..695`). Running `npm run verify:manifest` against that Dec 2 file therefore flags those pre-existing differences rather than comparing same-commit pre/post edits.
+7. **Unused Monster/NPC GLBs in Runtime:** `minotaur-base.glb` and `alpine-ibex-base.glb` are bundled in `public/assets/creatures/`, and Elder/Salem/Arthur still use procedural meshes rather than Fikit GLBs.
+8. **Vite Chunk Warning:** `vendor-three` (`672.03 kB`) remains above Vite's `500 kB` threshold because `three` is a single external ESM bundle, though it is now cleanly lazy-loaded off the critical path.
+
+### Verified Contradictions Across Older Documentation
+
+| Topic | Older Doc Claim | Verified Current Code / Reality | Action / Authority |
+|---|---|---|---|
+| **Player vs Craft Level Cap** | `docs/PLAN.md` (lines 134, 150) says progression cap is level 50 across T1–T5; `CLASS-DESIGN.md` & `CLASS-BALANCE-PROPOSAL.md` say cap is 20. | `src/game/data.ts` defines **`MAX_PLAYER_LEVEL = 20`** and **`MAX_CRAFT_LEVEL = 50`**, with `ISLAND_MAX_RESOURCE_TIER` gating T1–T2 on Island 1 and T3–T5 on Island 2. | Live code has Player Lv 20 / Craft Lv 50. Expanding `MAX_PLAYER_LEVEL` to 50 requires **Game Director confirmation**. |
+| **Passive Skills** | `docs/PROJECT-KNOWLEDGE-REPORT.md` (Dec 5) and `docs/CLASS-DESIGN.md` (Dec 3) state passives are `NOT IMPLEMENTED`. | `src/gameplay/passives.ts` implements all 3 class passives (`iron_bastion`, `shadow_instinct`, `arcane_flow`), verified by `scripts/verify-passives.ts`. | Passives are **IMPLEMENTED / VERIFIED** (per-class single passives; multi-node passive *skill tree* remains unimplemented). |
+| **3D Class Preview (`ClassModelPreview`)** | `docs/CLASS-ENTRY.md` (Dec 3) states `ClassModelPreview` is unwired / cards have no 3D preview. | Wired and lazy-loaded in both `StartScreen.tsx` (new character) and `LdoeInventoryView.tsx` (inventory). | Updated notice in `docs/CLASS-ENTRY.md`. |
+| **`IslandEngine.ts` Size & Monolith** | `docs/PROJECT-KNOWLEDGE-REPORT.md` (Dec 5) cites `5,697` lines combining everything. | Modular split completed (`IslandEngine.ts` is now `2,541` lines across 10+ extracted modules). | Architecture snapshot updated here and in `docs/PLAN.md` note. |
+| **Multi-Island Travel** | `docs/PROJECT-KNOWLEDGE-REPORT.md` (Dec 5) states no travel layer or second island exists. | `src/world/islandRegistry.ts`, `worldBuilders.ts`, `store.ts`, `GameModal.tsx`, and `scripts/verify-islands.ts` implement boat repair + Island 1↔2 travel + adapter slots. | Island 2 infrastructure is **IMPLEMENTED / VERIFIED**. |
+| **Removed Dependencies & AI Boilerplate** | `docs/PROJECT-KNOWLEDGE-REPORT.md` lists `@google/genai`, `express`, `dotenv`; `README.md` referenced `GEMINI_API_KEY`. | Removed from `package.json` (`fix/deps-and-ci`); app has zero Gemini/server code. | `README.md` updated to reflect Shattered World accurately. |
+
+---
+
+## 7. Pending Tasks and Dependencies
+
+| Task | Status | Dependencies / Blocker |
+|---|---|---|
+| **Item 4: Combat System Unit Tests (`scripts/verify-combat.ts`)** | `IN PROGRESS` (Queued next) | Extract/import deterministic helpers from `src/game/combatSystem.ts` / `skillExecutor.ts` without touching gameplay math; wire into `npm run verify`. |
+| **Item 9: Physical Android Benchmarks (3×60s via `lab/benchmark.html`)** | `BLOCKED` | Requires physical mid-range Android device on same network; PC benchmarks are already complete. |
+| **Custom Island 1 / Island 2 Files Import** | `BLOCKED` / Ready | Registry & `registerIslandAdapter()` are ready (`src/world/islandRegistry.ts`); waiting on user-provided island modules if desired. |
+| **Refresh `docs/island-runtime-manifest.json` (Optional v2 Snapshot)** | `PROPOSED` | Needs Game Director approval before overwriting or adding a post-campfire/post-instancing reference manifest. |
+
+---
+
+## 8. Unapproved Proposals (`PROPOSED` — Do NOT Implement Without Game Director Approval)
+
+1. **`docs/CLASS-BALANCE-PROPOSAL.md` Rebalance:** Changing HP/Attack/Defense/CritDamage/MoveSpeed/AttackSpeed, switching skill scaling to unified `Attack Power` coefficients, changing defense mitigation to `100/(100+Defense)`, removing Aura idle drain, and changing Mana regen to `3/sec`.
+2. **Open Questions from `docs/CLASS-DESIGN.md`:**
+   - Whether `ClassDef.stats` in `src/gameplay/classes/*.ts` should be retired or synced with `data.ts`.
+   - Whether legacy level-20 `adventurer` class promotion remains.
+   - Whether `double_stab` gets a real crit bonus or updated text; whether `shadow_step` gets real invulnerability frames or narrowed text; what to do with unused `shadow_step` `baseValue` / `aether_barrier` `baseValue` / Assassin `Slide` clip.
+   - Whether to build a multi-node passive skill tree beyond the 3 current class passives.
+3. **Player Level Cap 50 Expansion (`docs/PLAN.md`):** Raising `MAX_PLAYER_LEVEL` from `20` to `50` vs keeping `20` for players and `50` for crafting professions.
+4. **Dragons Lair Assets & Future Content (`docs/NEW-ASSET-PACKS.md`):** Dragons, 4 extra human NPCs, animated props, dynamic weather/day-night, or cloud/server accounts.
+
+---
+
+## 9. Important Testing and Performance Baselines
+
+- **Automated Verification (`npm run verify`):**
+  - `verify:zones`: `220` outline samples (`maxDelta <= 1.42e-14`), `2,812` region cells (`0` mismatches), `13` v1 anchors (`campfire` approved difference).
+  - `verify:saves`: `56` checks.
+  - `verify:stats`: `2,488,320` derived-stat scenarios (baseline SHA-256 `fcf5804a79437de9b5f0c4633b1cb25f62115b369554da73abd626745f1fe9d6`).
+  - `verify:skills`: `116` checks.
+  - `verify:passives`: Knight/Assassin/Mage passive formulas + i18n + crit hooks.
+  - `verify:targeting`: Target lock & priority helpers.
+  - `verify:islands`: `59` checks (boat repair, bag-only travel, Island 1/2 isolation, adapter registry).
+- **PC Performance Baselines (`docs/performance/`):**
+  - Pre-refactor clean PC (`pc-run-4-clean.json`, Linux Intel UHD TGL GT2, DPR 1.25): `48.42 FPS`, median `16.7 ms`, p95 `33.4 ms`, `350.5` draw calls, `380,355` tris.
+  - Post-refactor PC median (`pc-run-post-refactor-{1,2,3}.json`): `44.99 FPS`, median `16.7 ms`, p95 `33.4 ms`, `349.5` draw calls, `401,361` tris.
+- **Bundle Metrics (Vite `8.4.0` build, 2026-12-10):**
+  - Initial critical JS (StartScreen): `168.49 kB` gzip (`index` `33.81 kB` raw + `game-core` `79.33 kB` + `vendor-react` `425.30 kB` + `vendor-icons` `9.86 kB` + `rolldown-runtime` `0.59 kB`), down from `421.52 kB` gzip (`1,527.94 kB` raw).
+  - Lazy chunks: `vendor-three` (`672.03 kB`), `GameModal` (`101.84 kB`), `IslandEngine` (`87.91 kB`), `game-world` (`85.71 kB`), `HudOverlay` (`32.97 kB`), `ClassModelPreview` (`2.46 kB`), `fikitAnim` (`2.30 kB`).
+- **Android Baseline:** `BLOCKED` / Pending 3×60s foreground runs via `lab/benchmark.html`.
+
+---
+
+## 10. Agent Reports
+
+> New reports MUST use the template in [`AGENTS.md`](./AGENTS.md#7-mandatory-memory-update-template) and be appended below the historical archive (or in strict chronological order at the bottom of the file).
+
+### Preserved Historical Archive (Verbatim, 2026-12-02 → 2026-12-10)
 
 ## 2026-12-02
 
@@ -385,5 +540,44 @@
 - التحقق: `npm run verify` (7 suites) ✅، `npm run lint` ✅، `npm run build` ✅، وفحص Playwright على `dist/` لكل مرحلة (دخول الحساب ← شخصية جديدة ← دخول الجزيرة ← فتح الحقيبة بـ `B`) مع `0` أخطاء console/page وتحقق تحميل كل chunk في مرحلته فقط ✅.
 - الحالة: ✅ تم (البند القادم المقترح: البند 4 — اختبارات `combat`)
 
+### assistant — 2026-12-10 — Build Shared Memory & AI Agent Collaboration System
 
+Status: COMPLETED
 
+Objective:
+Establish enforceable collaboration rules (`AGENTS.md`), upgrade `conversation.md` into an authoritative long-term technical memory with a source-verified Current Project Snapshot (preserving all historical records verbatim), and resolve verifiable documentation contradictions without altering gameplay code.
+
+Work Completed:
+- Created root `AGENTS.md` defining the source-of-truth hierarchy, Mandatory Memory Protocol (pre-task & post-task), Shared Memory Rules, multi-agent Git collaboration rules, Project Safety Rules (Seed 11 RNG, manifest gate, save compatibility, Island 2 isolation, Android/PC performance), Agent Communication handoff rules, and the Mandatory Memory Update Template.
+- Reorganized the top of `conversation.md` into Sections 1–10 (Project Identity & Direction, Approved Architecture & Decisions with explicit status tags, Gameplay Rules & Constraints, Current Project Snapshot verified against source files, Completed Work Index, Known Issues/Technical Debt & Documentation Contradictions table, Pending Tasks/Dependencies, Unapproved Proposals, Testing/Performance Baselines, and Agent Reports), while preserving all 47 historical agent entries (`2026-12-02` through `2026-12-10`) verbatim.
+- Updated `README.md` to remove outdated `GEMINI_API_KEY` / AI Studio template text and point to `AGENTS.md`, `conversation.md`, and live npm commands.
+- Added a concise live-status header note in `docs/PLAN.md` (clarifying `MAX_PLAYER_LEVEL = 20` vs `MAX_CRAFT_LEVEL = 50` and completed milestones) and updated stale `ClassModelPreview` unwired notes in `docs/CLASS-ENTRY.md`.
+- Avoided creating redundant `docs/ARCHITECTURE.md` / `docs/DECISIONS.md` files to prevent multi-file duplication.
+
+Files Modified:
+- `AGENTS.md` — Created root collaboration constitution and report template.
+- `conversation.md` — Added structured Sections 1–9 + Current Project Snapshot above preserved historical archive and appended this report.
+- `README.md` — Replaced outdated template instructions with accurate Shattered World setup and links.
+- `docs/PLAN.md` — Added 2026-12-10 status note pointing to `AGENTS.md` and `conversation.md`.
+- `docs/CLASS-ENTRY.md` — Updated `ClassModelPreview` wired/lazy-loaded status.
+
+Verification:
+- Source & doc inspection across `conversation.md`, `docs/*`, `package.json`, `.github/workflows/ci.yml`, `src/game/*`, `src/gameplay/*`, `src/world/*`, `scripts/*` — verified every snapshot figure directly from files.
+- Markdown link, CRLF, conflict-marker, trailing-whitespace, and historical-header check script across all 5 touched markdown files — passed (`5` files, `0` issues, `47` historical headers preserved).
+- `npm run verify` — passed all 7 suites (`verify:zones`, `verify:saves` 56 checks, `verify:stats` 2,488,320 scenarios, `verify:skills` 116 checks, `verify:passives`, `verify:targeting`, `verify:islands` 59/59 checks).
+- `npm run lint` — passed (`tsc --noEmit`, 0 errors).
+- `git status` / `git diff --check` — NOT RUN directly because `.git` directory is absent in this container (`fatal: not a git repository`); equivalent whitespace/CRLF/conflict-marker checks ran via Node instead, and zero gameplay files (`src/*`) were modified.
+
+Decisions:
+- `AGENTS.md` + `conversation.md` designated as the dual authoritative collaboration hub (`AGENTS.md` for rules/authority matrix, `conversation.md` for live snapshot/decisions/reports) instead of duplicating docs across extra `docs/ARCHITECTURE.md` or `docs/DECISIONS.md` files.
+
+Problems / Limitations:
+- `.git` metadata is unavailable in this sandbox workspace, so `git diff` / `git diff --check` should be run in the user's local Git clone before committing.
+- Pre-existing historical audit reports (`docs/PROJECT-KNOWLEDGE-REPORT.md`, `docs/CLASS-DESIGN.md`, `docs/CLASS-BALANCE-PROPOSAL.md`) remain dated snapshots; their contradictions with current code are documented in `conversation.md` Section 6 rather than rewriting historical audits.
+
+Next Steps:
+- Run `git diff --check` and review diffs locally before committing if desired.
+- Next engineering priority remains **Item 4: Combat System Unit Tests (`scripts/verify-combat.ts`)**, followed by **Item 9: Physical Android 3×60s Benchmarks (`lab/benchmark.html`)**.
+
+Approval Required:
+- Game Director confirmation on unapproved proposals listed in `conversation.md` Section 8 (`CLASS-BALANCE-PROPOSAL.md`, `CLASS-DESIGN.md` open questions, whether `MAX_PLAYER_LEVEL` should ever expand from `20` to `50`, and whether to refresh `docs/island-runtime-manifest.json` after campfire removal & instancing).

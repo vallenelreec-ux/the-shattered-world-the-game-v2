@@ -1,19 +1,21 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Shattered World — عالم محطّم
 
-# Run and deploy your AI Studio app
+A browser-based 3D isometric single-player survival RPG built with **Three.js**, **React 19**, **TypeScript**, **Tailwind CSS 4**, and **Vite 8**.
 
-This contains everything you need to run your app locally.
-https://ai.studio/apps/2791e6e2-4d8b-448b-8d45-e80120ddd26f
+- **Agent Collaboration Rules:** [`AGENTS.md`](./AGENTS.md)
+- **Shared Project Memory & Snapshot:** [`conversation.md`](./conversation.md)
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisites:** Node.js 22+
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Start the development server on port `3000`:
    `npm run dev`
+3. Run deterministic verification, typecheck, and production build:
+   ```bash
+   npm run verify
+   npm run lint
+   npm run build
+   ```

@@ -2,7 +2,8 @@
 
 > **الهدف:** إعادة بناء نظام اللعبة من الصفر، مع الحفاظ على الجزيرة الحالية 100%.
 > **الفكرة:** الخريطة ثابتة، اللعب جديد — فئات، قتال، أنيميشن، UI.
-> **آخر تحديث:** 2 دجنبر 2026
+> **آخر تحديث للخطة الأصلية:** 2 دجنبر 2026
+> **Status Note (2026-12-10):** This file is the original Phase 0–7 roadmap reference. For the live project snapshot, active constraints, and agent rules, treat [`AGENTS.md`](../AGENTS.md) and [`conversation.md`](../conversation.md) as authoritative. Notably, `IslandEngine.ts` modular splitting, class passives (`src/gameplay/passives.ts`), Island 2 boat-travel infrastructure (`src/world/islandRegistry.ts`), and Vite code splitting are now implemented; live `MAX_PLAYER_LEVEL` in `src/game/data.ts` is `20` while `MAX_CRAFT_LEVEL` is `50` (raising player cap to `50` remains an unapproved proposal).
 
 ---
 
