@@ -21,6 +21,18 @@ import type {
   WolfEntity,
 } from './engineEntities';
 
+/** Auto-aim range per skill (units) when no target is locked. */
+const SKILL_AIM_RANGE: Partial<Record<string, number>> = {
+  shield_bash: 4,
+  blade_storm: 4,
+  double_stab: 3.5,
+  throwing_dagger: 10,
+  arcane_bolt: 10,
+  pyroblast: 8,
+  meteor: 10,
+  earth_cleave: 7,
+};
+
 export interface SkillExecutionContext {
   scene: THREE.Scene | undefined;
   store: GameStore;
@@ -60,6 +72,8 @@ export interface SkillExecutionContext {
   clearGoalAndJob: () => void;
   insideIsland: (x: number, z: number, margin: number) => boolean;
   nearestWolf: (max: number) => WolfEntity | undefined;
+  /** Locked target if any, otherwise nearest within max. */
+  aimTarget: (max: number) => WolfEntity | undefined;
   emitHud: () => void;
 }
 
@@ -359,7 +373,7 @@ export function executeBasicAttack(
   if (ctx.getBusy() > 0) return;
 
   const wDef = ctx.store.getWeaponDef();
-  const target = explicitTarget || ctx.nearestWolf(Math.max(4.5, wDef.range + 1.5));
+  const target = explicitTarget || ctx.aimTarget(Math.max(4.5, wDef.range + 1.5));
   if (target) {
     ctx.setFacing(
       Math.atan2(
@@ -517,7 +531,7 @@ export function executeActiveSkill(
   ctx.hero.userData.cancel();
   ctx.hits.length = 0;
   ctx.setCasting(skillId);
-  const near = ctx.nearestWolf(9.5);
+  const near = ctx.aimTarget(SKILL_AIM_RANGE[skillId] ?? 9.5);
   if (near) {
     ctx.setFacing(
       Math.atan2(
@@ -814,7 +828,7 @@ export function executeUltimate(ctx: SkillExecutionContext): void {
   ctx.hero.userData.cancel();
   ctx.hits.length = 0;
   ctx.setCasting('ultimate');
-  const near = cls?.id === 'assassin' ? null : ctx.nearestWolf(9);
+  const near = cls?.id === 'assassin' ? null : ctx.aimTarget(9);
   if (near) {
     ctx.setFacing(
       Math.atan2(

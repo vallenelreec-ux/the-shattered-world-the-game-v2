@@ -904,6 +904,7 @@ export class IslandEngine {
       },
       insideIsland: (x, z, margin) => this.insideIsland(x, z, margin),
       nearestWolf: (max) => this.nearestWolf(max),
+      aimTarget: (max) => this.getLockedTarget() ?? this.nearestWolf(max),
       emitHud: () => this.emitHud(),
     };
   }
