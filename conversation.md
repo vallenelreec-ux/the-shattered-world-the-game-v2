@@ -373,4 +373,17 @@
   - ملاحظة: بيئة التشغيل لا تحتوي `.git` لتصدير `before.json` من الكومِت السابق مباشرة؛ يُنصح بتشغيل `npm run verify:manifest -- before.json after.json` محلياً بين الكومِت السابق وهذا التعديل للتأكيد الحاسم 100%.
 - الحالة: ✅ تم (مع الالتزام بالتنفيذ كتلة-كتلة وتحديث `conversation.md` والـ gates في كل خطوة قادمة)
 
+### assistant — 2026-12-10 (تقسيم الحزمة Code Splitting — البند 3)
+- القرار: تقسيم الحزمة على ثلاث كتل متدرجة لتجنب تحميل Three.js ومحرك اللعب والنوافذ عند فتح شاشة الحسابات:
+  1. تحميل `ClassModelPreview` كسولاً (`React.lazy` + `Suspense`) داخل `StartScreen.tsx` (عند صفحة إنشاء شخصية فقط) و`LdoeInventoryView.tsx`.
+  2. تحويل `IslandEngine` إلى `import('./game/IslandEngine')` ديناميكي عند دخول اللعبة في `App.tsx` (مع cancellation guard ومؤشر تحميل جزيرة)، وتحميل `HudOverlay` و`GameModal` كسولاً (مع تركيب `GameModal` فقط عند فتح نافذة).
+  3. ضبط `build.rolldownOptions.output.codeSplitting.groups` في `vite.config.ts` لفصل `vendor-react` و`vendor-three` و`vendor-icons` و`game-core` و`game-world` ومنع سحب `data`/`store` إلى حزمة Three.js.
+- النتيجة (قبل ← بعد):
+  - التحميل الأولي (شاشة الدخول): من حزمة واحدة `1,527.94 kB` (`421.52 kB` gzip) ← **`index` `33.81 kB`** + `game-core` `79.33 kB` + `vendor-react` `425.30 kB` + `vendor-icons` `9.86 kB` + `rolldown-runtime` `0.59 kB` (**إجمالي gzip أولي `168.49 kB`، تقليص 60%**) بدون أي Three.js أو محرك أو نوافذ.
+  - الحزم الكسولة: `vendor-three` (`672.03 kB`)، `GameModal` (`101.84 kB`)، `IslandEngine` (`87.91 kB`)، `game-world` (`85.71 kB`)، `HudOverlay` (`32.97 kB`)، `ClassModelPreview` (`2.46 kB`)، `fikitAnim` (`2.30 kB`).
+- الملفات: `src/components/StartScreen.tsx`، `src/components/LdoeInventoryView.tsx`، `src/App.tsx`، `vite.config.ts`.
+- التحقق: `npm run verify` (7 suites) ✅، `npm run lint` ✅، `npm run build` ✅، وفحص Playwright على `dist/` لكل مرحلة (دخول الحساب ← شخصية جديدة ← دخول الجزيرة ← فتح الحقيبة بـ `B`) مع `0` أخطاء console/page وتحقق تحميل كل chunk في مرحلته فقط ✅.
+- الحالة: ✅ تم (البند القادم المقترح: البند 4 — اختبارات `combat`)
+
+
 

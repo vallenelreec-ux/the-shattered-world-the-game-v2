@@ -3,19 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { GameModal } from './components/GameModal';
-import { HudOverlay } from './components/HudOverlay';
-import { StartScreen } from './components/StartScreen';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterSlot } from './game/accounts';
-import { IslandEngine } from './game/IslandEngine';
+import type { IslandEngine } from './game/IslandEngine';
 import { GameStore } from './game/store';
 import type { HudSnapshot, ModalView } from './game/types';
 import { getIslandDisplayName } from './world/islandRegistry';
 
+const HudOverlay = lazy(() =>
+  import('./components/HudOverlay').then((m) => ({ default: m.HudOverlay }))
+);
+const GameModal = lazy(() =>
+  import('./components/GameModal').then((m) => ({ default: m.GameModal }))
+);
+
+import { StartScreen } from './components/StartScreen';
+
 export default function App() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [engine, setEngine] = useState<IslandEngine | null>(null);
+  const [engineLoading, setEngineLoading] = useState(false);
   const [store, setStore] = useState(() => new GameStore());
   const [appPage, setAppPage] = useState<'account' | 'game'>('account');
   const [activeCharacterName, setActiveCharacterName] = useState('');
@@ -90,16 +97,35 @@ export default function App() {
     const container = stageRef.current;
     if (!container || appPage !== 'game') return;
 
-    const instance = new IslandEngine(container, store, {
-      onModalChange: (nextModal) => setModal(nextModal),
-      onHudUpdate: (snap) => setHud(snap),
-      onWebGLError: (msg) => setWebglError(msg),
-    });
-    setEngine(instance);
+    let cancelled = false;
+    let instance: IslandEngine | null = null;
+    setEngineLoading(true);
+
+    import('./game/IslandEngine')
+      .then(({ IslandEngine: EngineClass }) => {
+        if (cancelled) return;
+        instance = new EngineClass(container, store, {
+          onModalChange: (nextModal) => setModal(nextModal),
+          onHudUpdate: (snap) => setHud(snap),
+          onWebGLError: (msg) => setWebglError(msg),
+        });
+        setEngine(instance);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setWebglError(
+          err instanceof Error ? err.message : 'Failed to load 3D game engine.'
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setEngineLoading(false);
+      });
 
     return () => {
-      instance.dispose();
+      cancelled = true;
+      instance?.dispose();
       setEngine(null);
+      setEngineLoading(false);
     };
   }, [store, appPage]);
 
@@ -167,28 +193,41 @@ export default function App() {
         </div>
       )}
 
+      {/* Engine chunk loading overlay */}
+      {appPage === 'game' && engineLoading && !webglError && (
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#0d1720]/70">
+          <div className="rounded-2xl border border-[#e8b04a]/35 bg-[#13202a]/95 px-6 py-4 text-sm font-bold text-[#ffd45e] shadow-xl">
+            {activeLanguage === 'en' ? 'Loading island...' : 'جارٍ تحميل الجزيرة...'}
+          </div>
+        </div>
+      )}
+
       {/* Semantic HUD Overlay */}
       {appPage === 'game' && (
-        <HudOverlay
-          hud={hud}
-          engine={engine}
-          store={store}
-          characterName={activeCharacterName}
-          onOpenModal={handleOpenModal}
-        />
+        <Suspense fallback={null}>
+          <HudOverlay
+            hud={hud}
+            engine={engine}
+            store={store}
+            characterName={activeCharacterName}
+            onOpenModal={handleOpenModal}
+          />
+        </Suspense>
       )}
 
       {/* Interactive Modal Sheets */}
-      {appPage === 'game' && (
-        <GameModal
-          modal={modal}
-          hud={hud}
-          store={store}
-          engine={engine}
-          onClose={handleCloseModal}
-          onOpenModal={handleOpenModal}
-          onExitToCharacters={handleExitToCharacters}
-        />
+      {appPage === 'game' && modal !== null && (
+        <Suspense fallback={null}>
+          <GameModal
+            modal={modal}
+            hud={hud}
+            store={store}
+            engine={engine}
+            onClose={handleCloseModal}
+            onOpenModal={handleOpenModal}
+            onExitToCharacters={handleExitToCharacters}
+          />
+        </Suspense>
       )}
 
       <StartScreen

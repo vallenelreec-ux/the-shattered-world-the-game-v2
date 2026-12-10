@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,7 +22,10 @@ import { getLevelOneClassStats } from '../game/derivedStats';
 import { tClass, tPassive } from '../game/i18n';
 import { CLASSES } from '../gameplay/classes';
 import type { ClassId } from '../gameplay/classes';
-import { ClassModelPreview } from './ClassModelPreview';
+
+const ClassModelPreview = lazy(() =>
+  import('./ClassModelPreview').then((m) => ({ default: m.ClassModelPreview }))
+);
 
 interface StartScreenProps {
   onEnterCharacter: (character: CharacterSlot, language: 'ar' | 'en') => void;
@@ -469,11 +472,19 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                       backgroundImage: `radial-gradient(circle at 50% 42%, ${selectedMeta.accent}24, transparent 70%)`,
                     }}
                   >
-                    <ClassModelPreview
-                      modelUrl={selectedMeta.modelUrl}
-                      weaponNode={selectedMeta.weaponNode}
-                      className="h-52 w-full"
-                    />
+                    <Suspense
+                      fallback={
+                        <div className="grid h-52 w-full place-items-center text-xs text-white/45">
+                          {tr('جارٍ تحميل العرض ثلاثي الأبعاد...', 'Loading 3D preview...')}
+                        </div>
+                      }
+                    >
+                      <ClassModelPreview
+                        modelUrl={selectedMeta.modelUrl}
+                        weaponNode={selectedMeta.weaponNode}
+                        className="h-52 w-full"
+                      />
+                    </Suspense>
                   </div>
                   <div className="mt-3 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">

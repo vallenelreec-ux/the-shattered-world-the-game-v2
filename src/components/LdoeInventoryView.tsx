@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Backpack,
   Footprints,
@@ -33,7 +33,10 @@ import type {
   ModalView,
 } from '../game/types';
 import { CLASS_BY_ID } from '../gameplay/classes';
-import { ClassModelPreview } from './ClassModelPreview';
+
+const ClassModelPreview = lazy(() =>
+  import('./ClassModelPreview').then((m) => ({ default: m.ClassModelPreview }))
+);
 
 interface LdoeInventoryViewProps {
   hud: HudSnapshot;
@@ -195,11 +198,19 @@ export const LdoeInventoryView: React.FC<LdoeInventoryViewProps> = ({
             {/* Center preview uses the same 3D model as the selected class. */}
             <div className="flex h-[178px] min-w-0 items-center justify-center rounded-xl border border-white/10 bg-[#081018] p-1">
               {modelClass ? (
-                <ClassModelPreview
-                  modelUrl={modelClass.modelUrl}
-                  weaponNode={modelClass.weaponNode}
-                  className="h-full w-full"
-                />
+                <Suspense
+                  fallback={
+                    <div className="grid h-full w-full place-items-center text-[11px] text-white/40">
+                      ...
+                    </div>
+                  }
+                >
+                  <ClassModelPreview
+                    modelUrl={modelClass.modelUrl}
+                    weaponNode={modelClass.weaponNode}
+                    className="h-full w-full"
+                  />
+                </Suspense>
               ) : (
                 <svg viewBox="0 0 64 112" className="h-full w-full" aria-hidden="true">
                   {/* Head */}
