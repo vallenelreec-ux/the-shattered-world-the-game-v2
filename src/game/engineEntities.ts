@@ -1,8 +1,8 @@
 import type * as THREE from 'three';
-import type { CompanionRig, WolfRig } from './models';
+import type { CompanionRig, NpcRig, WolfRig } from './models';
 import type { MobaNameplate } from './nameplates';
 import type { EnemyKind } from '../gameplay/enemies/stats';
-import type { TreeTypeId } from './types';
+import type { NpcId, TreeTypeId } from './types';
 
 export const TARGET_LOCK_RANGE = 16;
 
@@ -45,6 +45,19 @@ export interface UsableTarget {
   label: () => string;
   act: () => void;
   indoor: boolean;
+}
+
+export interface NpcEntity {
+  id: NpcId;
+  rig: NpcRig;
+  usable: UsableTarget;
+}
+
+export interface LavaPool {
+  id: string;
+  x: number;
+  z: number;
+  r: number;
 }
 
 
