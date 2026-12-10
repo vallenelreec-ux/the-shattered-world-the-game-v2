@@ -355,3 +355,6 @@
 - النتيجة: IslandEngine من 5,366 إلى 5,516 سطرًا (الزيادة من توقيعات الدوال) لكن initScene أصبح تسلسل استدعاءات بناء فقط؛ كل منطق البناء الآن دوال خاصة قابلة للاختبار.
 - المتبقي: كتل التفاعل وحلقة الرسم (Raycasting & Pointer movement، damageWolf، Main Render Loop) — تتشابك مع متغيرات كثيرة وتحتاج خطوة تحليل مستقلة.
 - تنبيه: يظل التحقق من manifest المتصفح (تصدير قبل/بعد ومقارنته) شرطًا للدمج النهائي.
+
+- 2026-12-10: حذف esbuild (تعارض peer مع vite@8) والحزم الميتة (@google/genai, express, dotenv, @types/express) + إضافة CI workflow. npm install يعمل بدون --legacy-peer-deps.
+
